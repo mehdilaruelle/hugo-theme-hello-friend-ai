@@ -72,9 +72,10 @@
 	{{- with .PublishDate }}
 		<meta property="article:published_time" {{ .Format $ISO8601 | printf "content=%q" | safeHTMLAttr }}>
 	{{- end }}
-	{{- with .Lastmod }}
+	{{- /* As dateModified in json-ld.html. */ -}}
+	{{- with .Lastmod }}{{ if not (.Before $.PublishDate) }}
 		<meta property="article:modified_time" {{ .Format $ISO8601 | printf "content=%q" | safeHTMLAttr }}>
-	{{- end }}
+	{{- end }}{{ end }}
 	{{- range .GetTerms "tags" | first 6 }}
 		<meta property="article:tag" content="{{ partialCached "title-plain.html" .Page .Page }}">
 	{{- end }}
