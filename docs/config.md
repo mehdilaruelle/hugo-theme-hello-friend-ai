@@ -314,6 +314,7 @@ Only `repository` is required: `issueTerm` defaults to `pathname` and `theme` to
 | key | what it does |
 | --- | --- |
 | `services.disqus.shortname` | the Disqus site name |
+| `privacy.disqus.disable` | Hugo's privacy switch: `true` turns Disqus off everywhere, its `preconnect` included, even with a shortname set |
 | `params.commento.url` | the script URL of your Commento or [Comentario](https://comentario.app) instance. A script named `comentario.js` (Comentario 3) gets `<comentario-comments>`, any other Commento's `<div>` |
 | `params.utterances.repository` | the public `owner/repo` holding the issues |
 | `params.utterances.issueTerm` | how a page maps to its issue: `pathname` (the default), `url`, `title`, `og:title`, or a specific term. A number is a term too, searched for in issue titles: utterances opens a given issue only through its `issue-number` attribute, which the theme does not set |
@@ -1113,7 +1114,9 @@ browser over that array.
 Every word typed has to appear somewhere in the page — two words narrow the
 result rather than widening it. Case is ignored, and so are accents: *resume*
 finds *résumé*, because a reader searching for a word is not making that
-distinction. So are Arabic vowel marks, hamza and the tatweel; a kana's voicing mark is
+distinction; *lodz* finds *Łódź* too. So are Arabic vowel marks, hamza and the tatweel, and
+in Persian the ZWNJ and Arabic-keyboard *ي* and *ك*; Persian and Arabic-Indic digits match
+ASCII ones. A kana's voicing mark is
 not: *シ* does not find *ジ*. A hit in the title counts for more than one in the body, and a
 hit in a tag for more than that; ties are broken by date, newest first.
 
