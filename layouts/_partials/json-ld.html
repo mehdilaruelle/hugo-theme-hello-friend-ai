@@ -49,7 +49,7 @@
     "inLanguage" .Language.Lang
   -}}
   {{- /* Only the site's may hold markup; the page's own is text: List<String>. */ -}}
-  {{- with .Description | default (site.Params.description | plainify | htmlUnescape) -}}
+  {{- with .Description | default (partial "string-param.html" (dict "value" site.Params.description "name" "description") | plainify | htmlUnescape) -}}
     {{- $data = merge $data (dict "description" .) -}}
   {{- end -}}
   {{- with $author -}}
@@ -121,7 +121,8 @@
     "inLanguage" .Language.Lang
     "wordCount" .WordCount
   -}}
-  {{- if not .Lastmod.IsZero -}}
+  {{- /* Lastmod defaults to date, which can precede publishDate. */ -}}
+  {{- if and (not .Lastmod.IsZero) (not (.Lastmod.Before .PublishDate)) -}}
     {{- $data = merge $data (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
   {{- end -}}
   {{- /* htmlUnescape again: truncate escapes plain text; jsonify escapes. */ -}}
@@ -155,7 +156,7 @@
     {{- if reflect.IsMap . -}}
       {{- $publisherConfigured = true -}}
       {{- with .name -}}{{- $publisher = merge $publisher (dict "name" .) -}}{{- end -}}
-      {{- $logo = .logo -}}
+      {{- $logo = partial "string-param.html" (dict "value" .logo "name" "publisher.logo") -}}
     {{- end -}}
   {{- end -}}
   {{- with $logo -}}
