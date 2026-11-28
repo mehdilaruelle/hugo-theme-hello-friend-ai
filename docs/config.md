@@ -175,6 +175,49 @@ and many minutes rather than only at one and many.
 Persian ships as `i18n/fa.toml` too. It needs the same `direction = "rtl"`, and
 a `locale` such as `fa-IR`.
 
+### Dates and word counts in Chinese, Japanese, Korean and Arabic
+
+A list dates each post with `dateformShort`, `Jan 2` when unset. Hugo translates
+the month but keeps the layout's order, and has no abbreviated month in
+Japanese, Korean, Arabic or Lombard, so the theme writes the full one there:
+`3月 5`, `3월 5`, `مارس 5`. Chinese gets English month names unless its `locale`
+is one Hugo knows, such as `zh-Hans-CN` or `zh-Hant-TW` (`zh-CN` is not):
+
+```toml
+[languages.zh-cn]
+  locale = "zh-Hans-CN"
+```
+
+For a date in each language's own order, set `dateformShort` per language for
+zh, ja, ko and ar:
+
+```toml
+[languages.zh-cn.params]
+  dateformShort = "1月2日"
+[languages.ja.params]
+  dateformShort = "1月2日"
+[languages.ko.params]
+  dateformShort = "1월 2일"
+[languages.ar.params]
+  dateformShort = "2 January"
+```
+
+The word count under a post is Hugo's, and by default Hugo counts words between
+spaces, so a Japanese or Chinese paragraph is one word under a label that reads
+*characters* (`文字`, `字`). Set `hasCJKLanguage = true` on those languages and
+Hugo counts each character; reading time follows. Korean is written with spaces
+and its label reads *words* (`단어`), so leave it off there, and if you set it
+at the root, turn it back off for Korean:
+
+```toml
+[languages.ja]
+  hasCJKLanguage = true
+[languages.zh-cn]
+  hasCJKLanguage = true
+[languages.ko]
+  hasCJKLanguage = false   # only needed when the root sets it to true
+```
+
 ## Proving you own the site
 
 Every search console offers two ways to verify ownership: upload a file to the
@@ -507,6 +550,7 @@ property in a stylesheet listed in `customCSS`:
 | `--color-strong` | text on a mid-tone ground: the table header, the hovered scrollbar |
 | `--control-border-color` | the frame of the copy button and the code-language label |
 | `--field-border-color` | the edge of the search field |
+| `--placeholder-color` | the search field's placeholder |
 | `--focus-ring` | the keyboard focus outline of the theme toggle, the menu button, the language switcher, the copy button and scrollable tables |
 | `--copy-done` / `--copy-failed` | the copy button's status text |
 | `--alert-note` … `--alert-caution` | the five alert types' accent: `note`, `tip`, `important`, `warning`, `caution` |
@@ -778,7 +822,7 @@ templates.
 | `ai` | which AI crawlers `robots.txt` turns away. **A table**, see [AI crawlers](#ai-crawlers) |
 | `contentWidth` | the width of the column articles, lists and the front page are set in. Defaults to `800px`, see [Content width](#content-width) |
 | `imageSizes` | the `sizes` attribute on every processed image — how wide it will be shown. Defaults to `(max-width: 800px) 100vw, 800px`, or to `contentWidth` in its place when that is set and not a percentage; on a cover, to its width, `min(calc(<column> + 60px), calc(100vw - 40px))` |
-| `imageMaxWidth` | caps the widest copy generated for `srcset`. Defaults to `1400`, as `0` does |
+| `imageMaxWidth` | caps the widest copy generated for `srcset`, in pixels: `1200` or `"1200px"`. Defaults to `1400`, as `0` does |
 
 ```toml
 [params]
@@ -1367,7 +1411,7 @@ Disallow: /
 """
 ```
 
-That text is emitted verbatim in place of the generated groups.
+That text, or a list of its lines, is emitted verbatim in place of the generated groups.
 `Content-Signal` still follows `train`, `cite` and `search`, so the two halves
 can now disagree — the theme is stating an intention next to a list it did not
 write, and only you know whether they match. Nothing checks it for you: the
