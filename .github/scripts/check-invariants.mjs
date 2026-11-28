@@ -812,6 +812,17 @@ const checks = {
     ok(`${posts.length} posts newest first across ${pagers.length} pagers, each arrow on its neighbour`);
   },
 
+  // Hugo's abbreviated month is empty in some languages, which left a bare day.
+  "list-month"(page) {
+    const html = read(page);
+    const days = [...html.matchAll(/<time\b[^>]*>/g)].filter((m) => hasClass(m[0], "post-day"))
+      .map((m) => text(element(html, m.index, "time")));
+    if (!days.length) fail(`${page}: no list date`);
+    const bare = days.find((d) => !/[^\d\s]/.test(d));
+    if (bare !== undefined) fail(`${page}: a list date reads "${bare}", with no month`);
+    ok(`${page}: ${days.length} list dates name their month, e.g. "${days[0]}"`);
+  },
+
   // A taxonomy lists terms by name: its pagers are pages, not newer or older posts.
   "taxonomy-pager"(page, previous, next) {
     const html = read(page);
@@ -865,7 +876,10 @@ const checks = {
       fail("no .katex rule keeps a formula left to right, isolated, on an RTL page");
     if (!rules(all, "html .katex-display").some((b) => declares(b, "overflow-x", "auto") && declares(b, "direction", "ltr") && b.includes("padding-block")))
       fail("no html .katex-display rule scrolls a wide formula in its own LTR box, with room for its limits");
-    ok("a formula reads left to right on an RTL page, and a wide one scrolls in its own box, from its start");
+    const js = [...walk(dir, ".js")].map((f) => readFileSync(f, "utf8")).find((s) => s.includes("katex-display")) ?? "";
+    if (!/\.tabIndex\s*=\s*0\b/.test(js) || js.includes("scrollWidth"))
+      fail("not every display formula is a tab stop, so a keyboard cannot scroll one that overflows after a resize");
+    ok("a formula reads left to right on an RTL page, and a wide one scrolls in its own box, from its start, by keyboard too");
   },
 
   // Colours a static scan never sees in use (focus ring, script-written status and
@@ -895,6 +909,7 @@ const checks = {
       ["color", "background-secondary", 4.5],
       ["field-border-color", "background", 3],
       ["field-border-color", "background-secondary", 3],
+      ["placeholder-color", "background-secondary", 4.5],
       ...["note", "tip", "important", "warning", "caution"].map((t) => [`alert-${t}`, "background", 4.5]),
     ];
     const bad = [];
@@ -919,6 +934,9 @@ const checks = {
       if (m[1].split(",").map((x) => x.trim()).includes(".search-results time") && /(?:^|;)\s*opacity:/.test(m[2]))
         bad.push(".search-results time: dimmed by opacity");
     }
+    if (!rules(sheet.replaceAll('"', ""), ".search-form input[type=search]::placeholder")
+      .some((b) => declares(b, "color", "var(--placeholder-color)") && declares(b, "opacity", "1")))
+      bad.push(".search-form input::placeholder: not var(--placeholder-color) at full opacity");
     for (const t of ["done", "failed"])
       if (!rules(sheet, `.copy-code.copy-code--${t}`).some((b) => declares(b, "color", `var(--copy-${t})`)))
         bad.push(`.copy-code.copy-code--${t}: no rule in var(--copy-${t}), so the dark theme's button reset wins`);
