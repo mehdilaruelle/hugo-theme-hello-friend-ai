@@ -75,7 +75,6 @@ function noEmptyDiv(cls) {
 }
 
 const checks = {
-  // #270
   "post-info"() {
     noEmptyDiv("post-info");
     ok("a post-info is rendered only where there is something to put in it");
@@ -86,7 +85,7 @@ const checks = {
     ok("a pagination is rendered only where there is another pager to go to");
   },
 
-  // #268 and #274: the table lists levels 2..3, so headings are not the test.
+  // The table lists levels 2..3, so headings are not the test.
   toc() {
     const empty = [], seen = [];
     for (const p of pages(dir)) {
@@ -136,7 +135,33 @@ const checks = {
     ok(`${navs} navs are each named once on their page, ${tocs} of them tables of contents, and no aside sits in an article`);
   },
 
-  // #265: .content is the page frame, not a prose wrapper.
+  // Each id once per page, and each link to "#x", bare or after this page's URL, reaches x.
+  "unique-ids"() {
+    const bad = [];
+    let ids = 0, links = 0;
+    for (const p of pages(dir)) {
+      const seen = new Set(), frags = [];
+      const self = "/" + rel(p).replace(/index\.html$/, "");
+      for (const m of readFileSync(p, "utf8").matchAll(tagRe("[a-z][a-z0-9-]*"))) {
+        const id = attr(m[0], "id");
+        if (id !== null) {
+          ids++;
+          if (seen.has(id)) bad.push(`${rel(p)}: id="${id}" twice`);
+          seen.add(id);
+        }
+        const href = attr(m[0], "href") ?? "";
+        const hash = href.indexOf("#"), frag = href.slice(hash + 1);
+        if (hash !== -1 && frag && (hash === 0 || (self !== "/" && href.slice(0, hash).endsWith(self)))) frags.push(frag);
+      }
+      links += frags.length;
+      for (const f of frags) if (!seen.has(decodeURIComponent(f))) bad.push(`${rel(p)}: href="#${f}" reaches no id`);
+    }
+    if (bad.length) fail("an id is used twice on one page, or a link to it misses", bad.slice(0, 5).join("\n"));
+    if (!ids) fail("no id was rendered anywhere");
+    ok(`${ids} ids, none used twice on its page, and ${links} links each reach theirs`);
+  },
+
+  // .content is the page frame, not a prose wrapper.
   "list-content"() {
     const nested = [];
     let intro = false;
@@ -157,7 +182,6 @@ const checks = {
     ok("the section introduction has a prose class of its own");
   },
 
-  // #267
   menu() {
     const emptyNav = [], burger = [];
     let header = false;
@@ -179,7 +203,7 @@ const checks = {
     ok("a site whose only menu is a footer menu gets no navigation");
   },
 
-  // #264: gitUrl is an optional prefix; without one the hash stays text.
+  // gitUrl is an optional prefix; without one the hash stays text.
   "git-line"() {
     const bare = [];
     let line = false;
@@ -197,7 +221,6 @@ const checks = {
     ok("the hash is plain text when there is no gitUrl to link it to");
   },
 
-  // #266
   "logo-rtl"(page) {
     const html = read(page);
     const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -396,7 +419,6 @@ const checks = {
     ok("each alert gets its type and title, a sign folds it closed or open, a lone title adds no margin, and a plain blockquote stays one");
   },
 
-  // #272
   submenu(page) {
     const html = read(page);
     const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -670,7 +692,7 @@ const checks = {
     ok("a title is plain text outside its own h1");
   },
 
-  // #263 and #271: the card and the player name the same file, subpath kept.
+  // The card and the player name the same file, subpath kept.
   media(page, want) {
     const html = read(page);
     for (const prop of ["og:audio", "og:video"]) {
