@@ -44,7 +44,7 @@ Added here, and absent from hello-friend-ng:
 
 Kept current with Hugo:
 
-- Builds warning-free on Hugo 0.170, on the template layout of Hugo 0.146
+- Builds warning-free on current Hugo, on the template layout of Hugo 0.146
   (`_partials/`, `_shortcodes/`, `_markup/`, `page.html`, `list.html`,
   `home.html`), with no deprecated call left.
 - SCSS uses the Sass module system (`@use`) and compiles with Dart Sass, which
@@ -99,7 +99,7 @@ Kept current with Hugo:
 
 ## Requirements
 
-- **Hugo**, version **0.158.0 or newer** (CI builds on 0.170.1 and on 0.158.0). Either
+- **Hugo**, version **0.158.0 or newer** (CI builds on a recent release and on this minimum). Either
   edition will do: the standard build compiles the stylesheet too, through
   Dart Sass.
 - **[Dart Sass](https://sass-lang.com/install/)** — required.
