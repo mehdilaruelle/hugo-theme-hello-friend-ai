@@ -61,7 +61,6 @@ function logoOf(html) {
 }
 
 const checks = {
-  // #270
   "post-info"() {
     const empty = [], seen = [];
     for (const p of pages(dir)) {
@@ -77,7 +76,7 @@ const checks = {
     ok("a post-info is rendered only where there is something to put in it");
   },
 
-  // #268 and #274: the table lists levels 2..3, so headings are not the test.
+  // The table lists levels 2..3, so headings are not the test.
   toc() {
     const empty = [], seen = [];
     for (const p of pages(dir)) {
@@ -153,7 +152,7 @@ const checks = {
     ok(`${ids} ids, none used twice on its page, and ${links} links each reach theirs`);
   },
 
-  // #265: .content is the page frame, not a prose wrapper.
+  // .content is the page frame, not a prose wrapper.
   "list-content"() {
     const nested = [];
     let intro = false;
@@ -174,7 +173,6 @@ const checks = {
     ok("the section introduction has a prose class of its own");
   },
 
-  // #267
   menu() {
     const emptyNav = [], burger = [];
     let header = false;
@@ -196,7 +194,7 @@ const checks = {
     ok("a site whose only menu is a footer menu gets no navigation");
   },
 
-  // #264: gitUrl is an optional prefix; without one the hash stays text.
+  // gitUrl is an optional prefix; without one the hash stays text.
   "git-line"() {
     const bare = [];
     let line = false;
@@ -214,7 +212,6 @@ const checks = {
     ok("the hash is plain text when there is no gitUrl to link it to");
   },
 
-  // #266
   "logo-rtl"(page) {
     const html = read(page);
     const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -413,7 +410,6 @@ const checks = {
     ok("each alert gets its type and title, a sign folds it closed or open, a lone title adds no margin, and a plain blockquote stays one");
   },
 
-  // #272
   submenu(page) {
     const html = read(page);
     const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -687,7 +683,7 @@ const checks = {
     ok("a title is plain text outside its own h1");
   },
 
-  // #263 and #271: the card and the player name the same file, subpath kept.
+  // The card and the player name the same file, subpath kept.
   media(page, want) {
     const html = read(page);
     for (const prop of ["og:audio", "og:video"]) {

@@ -1,4 +1,4 @@
-{{- /* robots.txt before #237: a switch read raw, through an alias, in a .txt template. */ -}}
+{{- /* An older robots.txt: a switch read raw, through an alias, in a .txt template. */ -}}
 {{- $ai := site.Params.ai -}}
 {{- $train := true -}}
 {{- if isset $ai "train" }}{{ $train = $ai.train }}{{ end -}}

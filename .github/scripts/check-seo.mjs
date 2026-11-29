@@ -209,7 +209,7 @@ for (const file of walk(root, ".html")) {
     failures.push([file, "a description tag is repeated", "a page describes itself once in each"]);
   }
 
-  // 9. One title per page. #188 was og:title reading .Title raw while the title
+  // 9. One title per page. og:title once read .Title raw while the title
   //    element and twitter:title asked title.html, and nothing guarded the next
   //    one: twitter:title then missed the pager suffix on 19 showcase pagers.
   //    The title element carries " :: site" by design, so it is asked to
@@ -217,7 +217,7 @@ for (const file of walk(root, ".html")) {
   //    Presence as well as agreement, as in 1: og:title carries a site.Title
   //    fallback that twitter:title has none of, so comparing only when both are
   //    there would let an empty title.html name the site in one and drop the
-  //    other -- #188's own shape, unreported.
+  //    other.
   const titles = [all(og, "og:title"), all(named, "twitter:title")];
   if (titles.some((v) => v.length !== 1)) {
     const [ogCount, twCount] = titles.map((v) => v.length);
