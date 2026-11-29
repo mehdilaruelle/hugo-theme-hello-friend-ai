@@ -14,45 +14,32 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Resolve the versions
-      id: version
+    - name: Install Hugo ${{ inputs.hugo-version }} (extended)
       shell: bash
       env:
         HUGO_VERSION: ${{ inputs.hugo-version }}
-        DART_SASS_VERSION: ${{ inputs.dart-sass-version }}
-        THEME_TOML: ${{ github.action_path }}/../../../theme.toml
         GH_TOKEN: ${{ github.token }}
       run: |
         case "$HUGO_VERSION" in
           # When bumping, diff Hugo's embedded templates against the theme's overrides (see opengraph.html).
           pinned)  HUGO_VERSION=0.170.1 ;;
-          minimum) HUGO_VERSION=$(sed -n 's/^min_version = "\(.*\)"$/\1/p' "$THEME_TOML") ;;
+          minimum) HUGO_VERSION=$(sed -n 's/^min_version = "\(.*\)"$/\1/p' "$GITHUB_ACTION_PATH/../../../theme.toml") ;;
           latest)  HUGO_VERSION=$(gh api repos/gohugoio/hugo/releases/latest --jq .tag_name | sed 's/^v//') ;;
         esac
-        if [ "$DART_SASS_VERSION" = latest ]; then
-          DART_SASS_VERSION=$(gh api repos/sass/dart-sass/releases/latest --jq .tag_name)
-        fi
-        [ -n "$HUGO_VERSION" ] && [ -n "$DART_SASS_VERSION" ] \
-          || { echo "::error::could not resolve the Hugo or Dart Sass version"; exit 1; }
-        echo "Hugo ${HUGO_VERSION}, Dart Sass ${DART_SASS_VERSION}"
-        echo "hugo=${HUGO_VERSION}" >> "${GITHUB_OUTPUT}"
-        echo "sass=${DART_SASS_VERSION}" >> "${GITHUB_OUTPUT}"
-
-    - name: Install Hugo ${{ steps.version.outputs.hugo }} (extended)
-      shell: bash
-      env:
-        HUGO_VERSION: ${{ steps.version.outputs.hugo }}
-      run: |
         curl -sSLf -o hugo.deb \
           "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
         sudo dpkg -i hugo.deb
 
-    - name: Install Dart Sass ${{ steps.version.outputs.sass }}
+    - name: Install Dart Sass ${{ inputs.dart-sass-version }}
       if: inputs.dart-sass-version != 'none'
       shell: bash
       env:
-        DART_SASS_VERSION: ${{ steps.version.outputs.sass }}
+        DART_SASS_VERSION: ${{ inputs.dart-sass-version }}
+        GH_TOKEN: ${{ github.token }}
       run: |
+        if [ "$DART_SASS_VERSION" = latest ]; then
+          DART_SASS_VERSION=$(gh api repos/sass/dart-sass/releases/latest --jq .tag_name)
+        fi
         curl -sSLf \
           "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" \
           | tar -xz
