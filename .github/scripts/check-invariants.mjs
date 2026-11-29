@@ -60,24 +60,32 @@ function logoOf(html) {
   return m ? element(html, m.index, "div") : fail("no logo was rendered");
 }
 
-const checks = {
-  // #270
-  "post-info"() {
-    const empty = [], seen = [];
-    for (const p of pages(dir)) {
-      const html = readFileSync(p, "utf8");
-      for (const m of html.matchAll(/<div\b[^>]*>/gi)) {
-        if (!hasClass(m[0], "post-info")) continue;
-        seen.push(p);
-        if (!text(element(html, m.index + m[0].length, "div"))) empty.push(rel(p));
-      }
+function noEmptyDiv(cls) {
+  const empty = [], seen = [];
+  for (const p of pages(dir)) {
+    const html = readFileSync(p, "utf8");
+    for (const m of html.matchAll(/<div\b[^>]*>/gi)) {
+      if (!hasClass(m[0], cls)) continue;
+      seen.push(p);
+      if (!text(element(html, m.index + m[0].length, "div"))) empty.push(rel(p));
     }
-    if (empty.length) fail("a post-info with nothing in it was rendered", empty.slice(0, 3).join("\n"));
-    if (!seen.length) fail("no post-info was rendered anywhere");
+  }
+  if (empty.length) fail(`a ${cls} with nothing in it was rendered`, empty.slice(0, 3).join("\n"));
+  if (!seen.length) fail(`no ${cls} was rendered anywhere`);
+}
+
+const checks = {
+  "post-info"() {
+    noEmptyDiv("post-info");
     ok("a post-info is rendered only where there is something to put in it");
   },
 
-  // #268 and #274: the table lists levels 2..3, so headings are not the test.
+  pagination() {
+    noEmptyDiv("pagination");
+    ok("a pagination is rendered only where there is another pager to go to");
+  },
+
+  // The table lists levels 2..3, so headings are not the test.
   toc() {
     const empty = [], seen = [];
     for (const p of pages(dir)) {
@@ -127,7 +135,33 @@ const checks = {
     ok(`${navs} navs are each named once on their page, ${tocs} of them tables of contents, and no aside sits in an article`);
   },
 
-  // #265: .content is the page frame, not a prose wrapper.
+  // Each id once per page, and each link to "#x", bare or after this page's URL, reaches x.
+  "unique-ids"() {
+    const bad = [];
+    let ids = 0, links = 0;
+    for (const p of pages(dir)) {
+      const seen = new Set(), frags = [];
+      const self = "/" + rel(p).replace(/index\.html$/, "");
+      for (const m of readFileSync(p, "utf8").matchAll(tagRe("[a-z][a-z0-9-]*"))) {
+        const id = attr(m[0], "id");
+        if (id !== null) {
+          ids++;
+          if (seen.has(id)) bad.push(`${rel(p)}: id="${id}" twice`);
+          seen.add(id);
+        }
+        const href = attr(m[0], "href") ?? "";
+        const hash = href.indexOf("#"), frag = href.slice(hash + 1);
+        if (hash !== -1 && frag && (hash === 0 || (self !== "/" && href.slice(0, hash).endsWith(self)))) frags.push(frag);
+      }
+      links += frags.length;
+      for (const f of frags) if (!seen.has(decodeURIComponent(f))) bad.push(`${rel(p)}: href="#${f}" reaches no id`);
+    }
+    if (bad.length) fail("an id is used twice on one page, or a link to it misses", bad.slice(0, 5).join("\n"));
+    if (!ids) fail("no id was rendered anywhere");
+    ok(`${ids} ids, none used twice on its page, and ${links} links each reach theirs`);
+  },
+
+  // .content is the page frame, not a prose wrapper.
   "list-content"() {
     const nested = [];
     let intro = false;
@@ -148,7 +182,6 @@ const checks = {
     ok("the section introduction has a prose class of its own");
   },
 
-  // #267
   menu() {
     const emptyNav = [], burger = [];
     let header = false;
@@ -170,7 +203,7 @@ const checks = {
     ok("a site whose only menu is a footer menu gets no navigation");
   },
 
-  // #264: gitUrl is an optional prefix; without one the hash stays text.
+  // gitUrl is an optional prefix; without one the hash stays text.
   "git-line"() {
     const bare = [];
     let line = false;
@@ -188,7 +221,6 @@ const checks = {
     ok("the hash is plain text when there is no gitUrl to link it to");
   },
 
-  // #266
   "logo-rtl"(page) {
     const html = read(page);
     const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -387,7 +419,6 @@ const checks = {
     ok("each alert gets its type and title, a sign folds it closed or open, a lone title adds no margin, and a plain blockquote stays one");
   },
 
-  // #272
   submenu(page) {
     const html = read(page);
     const tag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
@@ -661,7 +692,7 @@ const checks = {
     ok("a title is plain text outside its own h1");
   },
 
-  // #263 and #271: the card and the player name the same file, subpath kept.
+  // The card and the player name the same file, subpath kept.
   media(page, want) {
     const html = read(page);
     for (const prop of ["og:audio", "og:video"]) {
@@ -673,6 +704,29 @@ const checks = {
     if (!sources.some((m) => attr(m[0], "src") === want))
       fail(`the player source is not ${want}`, sources.map((m) => m[0]).join("\n") || "(no <source>)");
     ok("a bare string and a list of one name the same file");
+  },
+
+  // Served at `root`, each search page's index and results stay under it.
+  "search-urls"(root) {
+    const file = (u) => join(dir, decodeURIComponent(u.pathname.slice(new URL(root).pathname.length)), u.pathname.endsWith("/") ? "index.html" : "");
+    const under = (u, what) => {
+      if (!u.href.startsWith(root) || !existsSync(file(u))) fail(`${what} ${u.href} is not a file under ${root}`);
+    };
+    let seen = 0;
+    for (const p of pages(dir)) {
+      const html = readFileSync(p, "utf8");
+      const link = [...html.matchAll(tagRe("link"))].find((m) => attr(m[0], "data-search-index") !== null);
+      if (!link) {
+        if ([...html.matchAll(tagRe("form"))].some((m) => attr(m[0], "data-search") !== null)) fail(`${rel(p)}: a search form with no index link`);
+        continue;
+      }
+      seen++;
+      const index = new URL(attr(link[0], "href"), new URL(rel(p).replace(/index\.html$/, ""), root));
+      under(index, `${rel(p)}: the index`);
+      for (const e of JSON.parse(readFileSync(file(index), "utf8"))) under(new URL(e.url, index), `${rel(p)}: the result`);
+    }
+    if (!seen) fail("no page links a search index");
+    ok(`${seen} search pages find their index and every result under ${root}`);
   },
 
   // A link per favicon file the site ships, with its attributes.

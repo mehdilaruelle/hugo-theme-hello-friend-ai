@@ -1107,9 +1107,12 @@ and left out of the lists, the counts and the series blocks. A tag or category
 that only such pages carry has nothing to list, so its taxonomy leaves it out,
 in the HTML, the feed and the Markdown copy, and its page is `noindex`. A term
 with its own `_index.md` is a page in its own right and stays, unless that
-file is `render: link` too. A term whose `_index.md` is `render: never` or
-`render: link` has no page, so the pages carrying it do not link to it; its
-name still reaches their search index, Markdown copy and metadata.
+file is `render: link` too. The same goes for a taxonomy no post uses, such
+as Hugo's default `categories` on a site that only tags its posts: `noindex`
+and no sitemap entry, unless it has an `_index.md` of its own. A term whose
+`_index.md` is `render: never` or `render: link` has no page, so the pages
+carrying it do not link to it; its name still reaches their search index,
+Markdown copy and metadata.
 
 ## Search
 
@@ -1164,7 +1167,9 @@ ASCII ones. A kana's voicing mark is
 not: *シ* does not find *ジ*. A hit in the title counts for more than one in the body, and a
 hit in a tag for more than that; ties are broken by date, newest first.
 
-Each language gets its own index and searches only itself.
+Each language gets its own index and searches only itself. A page's URL in the
+index is relative to the index, so search follows `canonifyURLs`,
+`relativeURLs` and a subpath.
 
 ### Without JavaScript
 
@@ -1278,7 +1283,13 @@ and the one written last replaces the other. The build warns about it
 with a slash.
 
 A page written in another markup, such as Org or AsciiDoc, is copied as its
-plain text: its source would read as broken Markdown.
+plain text: its source would read as broken Markdown. Since Hugo 0.166 an Org
+page builds only when the site's own config allows it, which a theme cannot do:
+
+```toml
+[security]
+  allowContent = ['! ^text/html$'] # Hugo's default without '! ^text/org$'
+```
 
 A list page's Markdown is its title, its own description, its body, then its
 children as links to their own `.md`. The children are listed whole rather than
