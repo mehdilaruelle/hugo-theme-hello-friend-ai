@@ -23,6 +23,8 @@ enableRobotsTXT = true
 [params.fontFallback]
   sizeAdjust     = 105
   ascentOverride = 92
+  [params.fontFallback.semiBold]
+    ascentOverride = 0
   [params.fontFallback.bold]
     descentOverride = 23.5
 

@@ -62,7 +62,9 @@
       {{- if not (reflect.IsMap $over) -}}{{- $over = dict -}}{{- end -}}
       {{- $m := dict -}}
       {{- range slice "sizeAdjust" "ascentOverride" "descentOverride" "lineGapOverride" -}}
-        {{- $v := index $over . | default (index $face .) -}}
+        {{- $v := index $over . -}}
+        {{- /* Not default: it would drop a 0. */ -}}
+        {{- if not (or $v (eq $v 0)) }}{{ $v = index $face . }}{{ end -}}
         {{- /* A bare number is a percentage, as the defaults are written. */ -}}
         {{- if ne (printf "%T" $v) "string" }}{{ $v = printf "%v%%" $v }}{{ end -}}
         {{- $m = merge $m (dict . $v) -}}

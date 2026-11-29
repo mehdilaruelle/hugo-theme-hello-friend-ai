@@ -474,8 +474,8 @@ jobs:
             || { echo "  BAD  a list of authors is not one Person each"; exit 1; }
           echo "  a list of authors names each of them"
           [ "$(grep -c 'name="google-site-verification" content="token-' "$p/index.html")" = 2 ] || { echo "  BAD  a list of verification tokens is not one tag each"; exit 1; }
-          for want in 'size-adjust:105%;' 'ascent-override:92%;' 'descent-override:23.5%;'; do
-            grep -q "$want" "$p"/main-*.css || { echo "  BAD  a numeric font metric is not a percentage: no $want"; exit 1; }
+          for want in 'size-adjust:105%;' 'ascent-override:92%;' 'ascent-override:0%;' 'descent-override:23.5%;'; do
+            grep -qF "$want" "$p"/main-*.css || { echo "  BAD  a numeric font metric is not a percentage: no $want"; exit 1; }
           done
 
       - name: Check the footer draws no empty block
