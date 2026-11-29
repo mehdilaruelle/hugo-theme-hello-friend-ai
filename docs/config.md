@@ -1109,7 +1109,10 @@ in the HTML, the feed and the Markdown copy, and its page is `noindex`. A term
 with its own `_index.md` is a page in its own right and stays, unless that
 file is `render: link` too. The same goes for a taxonomy no post uses, such
 as Hugo's default `categories` on a site that only tags its posts: `noindex`
-and no sitemap entry, unless it has an `_index.md` of its own.
+and no sitemap entry, unless it has an `_index.md` of its own. A term whose
+`_index.md` is `render: never` or `render: link` has no page, so the pages
+carrying it do not link to it; its name still reaches their search index,
+Markdown copy and metadata.
 
 ## Search
 
