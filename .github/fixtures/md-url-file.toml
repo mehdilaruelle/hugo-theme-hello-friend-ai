@@ -2,3 +2,7 @@
 [outputs]
   home = ["HTML", "llms", "llmsfull"]
   page = ["HTML", "md"]
+
+# Hugo 0.166 and later refuse Org content by default; the fixture has an Org page.
+[security]
+  allowContent = ['! ^text/html$']
