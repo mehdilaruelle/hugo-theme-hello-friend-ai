@@ -487,7 +487,7 @@ const checks = {
     ok(`the logo is inlined and named "${name}"${keep.length ? `, keeping its own ${keep.join(", ")}` : ""}`);
   },
 
-  // RND-18: no intro or title widens a phone's page.
+  // No intro or title widens a phone's page.
   prose() {
     const all = css(), bad = [];
     const table = rules(all, ".post-content table td");
