@@ -7,13 +7,26 @@ on:
     paths-ignore: ["docs/**", "*.md"]
   pull_request:
     paths-ignore: ["docs/**", "*.md"]
+  # Weekly, against the newest Hugo and Dart Sass: a new release can break a check
+  # the pinned versions pass, as Hugo 0.166 did with Org content.
+  schedule:
+    - cron: "30 6 * * 1"
   workflow_dispatch:
+    inputs:
+      toolchain:
+        description: Hugo and Dart Sass to build with.
+        type: choice
+        options: [pinned, latest]
+        default: pinned
 
 permissions:
   contents: read
 
+env:
+  TOOLCHAIN: ${{ github.event_name == 'schedule' && 'latest' || inputs.toolchain || 'pinned' }}
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -29,6 +42,9 @@ jobs:
           path: hello-friend-ai
 
       - uses: ./hello-friend-ai/.github/actions/setup-hugo
+        with:
+          hugo-version: ${{ env.TOOLCHAIN }}
+          dart-sass-version: ${{ env.TOOLCHAIN }}
 
       # Built under a subpath on purpose: every URL bug found in this theme so
       # far was invisible at a domain root and only appeared once the site was
@@ -489,6 +505,9 @@ jobs:
           path: hello-friend-ai
 
       - uses: ./hello-friend-ai/.github/actions/setup-hugo
+        with:
+          hugo-version: ${{ env.TOOLCHAIN }}
+          dart-sass-version: ${{ env.TOOLCHAIN }}
 
       # The showcase is where the options the default demo leaves off get
       # exercised — covers, thumbnails, the background image. Those are exactly

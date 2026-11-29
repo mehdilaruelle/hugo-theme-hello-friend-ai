@@ -8,8 +8,8 @@ inputs:
       "minimum" (theme.toml's min_version) or "latest".
     default: pinned
   dart-sass-version:
-    description: Dart Sass version, "latest", or "none" to leave it out.
-    default: "1.102.0"
+    description: Dart Sass version, or "pinned", "latest", or "none" to leave it out.
+    default: pinned
 
 runs:
   using: composite
@@ -36,11 +36,13 @@ runs:
       shell: bash
       env:
         DART_SASS_VERSION: ${{ inputs.dart-sass-version }}
+        SASS_PINNED: "1.108.2"
         GH_TOKEN: ${{ github.token }}
       run: |
-        if [ "$DART_SASS_VERSION" = latest ]; then
-          DART_SASS_VERSION=$(gh api repos/sass/dart-sass/releases/latest --jq .tag_name)
-        fi
+        case "$DART_SASS_VERSION" in
+          pinned) DART_SASS_VERSION=$SASS_PINNED ;;
+          latest) DART_SASS_VERSION=$(gh api repos/sass/dart-sass/releases/latest --jq .tag_name) ;;
+        esac
         curl -sSLf \
           "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" \
           | tar -xz
