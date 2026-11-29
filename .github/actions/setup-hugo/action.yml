@@ -18,11 +18,12 @@ runs:
       shell: bash
       env:
         HUGO_VERSION: ${{ inputs.hugo-version }}
+        # The version CI is tested on. When bumping, diff Hugo's embedded templates against the theme's overrides (see opengraph.html).
+        HUGO_PINNED: "0.170.1"
         GH_TOKEN: ${{ github.token }}
       run: |
         case "$HUGO_VERSION" in
-          # When bumping, diff Hugo's embedded templates against the theme's overrides (see opengraph.html).
-          pinned)  HUGO_VERSION=0.170.1 ;;
+          pinned)  HUGO_VERSION=$HUGO_PINNED ;;
           minimum) HUGO_VERSION=$(sed -n 's/^min_version = "\(.*\)"$/\1/p' "$GITHUB_ACTION_PATH/../../../theme.toml") ;;
           latest)  HUGO_VERSION=$(gh api repos/gohugoio/hugo/releases/latest --jq .tag_name | sed 's/^v//') ;;
         esac
