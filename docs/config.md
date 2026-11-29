@@ -1164,7 +1164,9 @@ ASCII ones. A kana's voicing mark is
 not: *シ* does not find *ジ*. A hit in the title counts for more than one in the body, and a
 hit in a tag for more than that; ties are broken by date, newest first.
 
-Each language gets its own index and searches only itself.
+Each language gets its own index and searches only itself. A page's URL in the
+index is relative to the index, so search follows `canonifyURLs`,
+`relativeURLs` and a subpath.
 
 ### Without JavaScript
 
@@ -1278,7 +1280,13 @@ and the one written last replaces the other. The build warns about it
 with a slash.
 
 A page written in another markup, such as Org or AsciiDoc, is copied as its
-plain text: its source would read as broken Markdown.
+plain text: its source would read as broken Markdown. Since Hugo 0.166 an Org
+page builds only when the site's own config allows it, which a theme cannot do:
+
+```toml
+[security]
+  allowContent = ['! ^text/html$'] # Hugo's default without '! ^text/org$'
+```
 
 A list page's Markdown is its title, its own description, its body, then its
 children as links to their own `.md`. The children are listed whole rather than
