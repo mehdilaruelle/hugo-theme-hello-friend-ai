@@ -177,7 +177,9 @@ the weight. Encode once with ffmpeg and drop the files next to your images.
 
 Properties:
 
-  - `src` (required, the path **without** an extension)
+  - `src` (required, the path **without** an extension). It and `poster` are
+    looked for in the page bundle, then `assets/`, like an image; else under
+    the base URL (`static/`), or as written when remote
   - `poster` (optional, an image shown before the clip loads)
   - `width` / `height` (optional but recommended — a video has no size until it
     loads, and the page jumps around without them)
@@ -193,6 +195,7 @@ Example:
 
 ``` golang
 {{< video src="/video/demo" poster="/video/demo.jpg" width="1600" height="900" alt="A session being recorded" >}}
+{{< video src="demo" poster="demo.jpg" alt="The same clip, in the page bundle" >}}
 ```
 
 Converting a GIF, scaled to twice the width the theme renders. Both encodings
@@ -254,6 +257,10 @@ backslash before each, in single quotes: `src = 'photos/lake \[copy\].jpg'`.
 Unescaped, it can match another file or none: the alt lands on the wrong
 picture, or this one falls back to its file name.
 
+A `name` set there leaves the order and the alt fallback to the file name, but
+Hugo tests `match` against the name: keep the folder in it
+(`name = "photos/harbour"`), or the picture drops out of `match="photos/*"`.
+
 A thumbnail is a link, and a link needs a name, so a picture with no `alt`
 falls back to its resource `title` if the front matter sets one, then to its
 file name — `01-arrival.jpg` reads "01 arrival". Write the `alt`.
@@ -270,7 +277,9 @@ No. Everything is produced at build time.
 ```
 
 The answer takes Markdown. Repeat the shortcode for each pair; they collect into
-one `FAQPage` per page. The `<details>` opens without JavaScript.
+one `FAQPage` per page. The `<details>` opens without JavaScript. An answer's
+own ids (footnotes, headings, code line anchors) are prefixed with `faq<N>-`, so
+they never clash with the page's or another answer's.
 
 Use it where a page really is a list of questions, and nowhere else — it is the
 only shortcode here that asks you to write content in a particular shape, and a

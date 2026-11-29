@@ -126,6 +126,32 @@ const checks = {
     ok(`${navs} navs are each named once on their page, ${tocs} of them tables of contents, and no aside sits in an article`);
   },
 
+  // Each id once per page, and each link to "#x", bare or after this page's URL, reaches x.
+  "unique-ids"() {
+    const bad = [];
+    let ids = 0, links = 0;
+    for (const p of pages(dir)) {
+      const seen = new Set(), frags = [];
+      const self = "/" + rel(p).replace(/index\.html$/, "");
+      for (const m of readFileSync(p, "utf8").matchAll(tagRe("[a-z][a-z0-9-]*"))) {
+        const id = attr(m[0], "id");
+        if (id !== null) {
+          ids++;
+          if (seen.has(id)) bad.push(`${rel(p)}: id="${id}" twice`);
+          seen.add(id);
+        }
+        const href = attr(m[0], "href") ?? "";
+        const hash = href.indexOf("#"), frag = href.slice(hash + 1);
+        if (hash !== -1 && frag && (hash === 0 || (self !== "/" && href.slice(0, hash).endsWith(self)))) frags.push(frag);
+      }
+      links += frags.length;
+      for (const f of frags) if (!seen.has(decodeURIComponent(f))) bad.push(`${rel(p)}: href="#${f}" reaches no id`);
+    }
+    if (bad.length) fail("an id is used twice on one page, or a link to it misses", bad.slice(0, 5).join("\n"));
+    if (!ids) fail("no id was rendered anywhere");
+    ok(`${ids} ids, none used twice on its page, and ${links} links each reach theirs`);
+  },
+
   // .content is the page frame, not a prose wrapper.
   "list-content"() {
     const nested = [];
@@ -669,6 +695,29 @@ const checks = {
     if (!sources.some((m) => attr(m[0], "src") === want))
       fail(`the player source is not ${want}`, sources.map((m) => m[0]).join("\n") || "(no <source>)");
     ok("a bare string and a list of one name the same file");
+  },
+
+  // Served at `root`, each search page's index and results stay under it.
+  "search-urls"(root) {
+    const file = (u) => join(dir, decodeURIComponent(u.pathname.slice(new URL(root).pathname.length)), u.pathname.endsWith("/") ? "index.html" : "");
+    const under = (u, what) => {
+      if (!u.href.startsWith(root) || !existsSync(file(u))) fail(`${what} ${u.href} is not a file under ${root}`);
+    };
+    let seen = 0;
+    for (const p of pages(dir)) {
+      const html = readFileSync(p, "utf8");
+      const link = [...html.matchAll(tagRe("link"))].find((m) => attr(m[0], "data-search-index") !== null);
+      if (!link) {
+        if ([...html.matchAll(tagRe("form"))].some((m) => attr(m[0], "data-search") !== null)) fail(`${rel(p)}: a search form with no index link`);
+        continue;
+      }
+      seen++;
+      const index = new URL(attr(link[0], "href"), new URL(rel(p).replace(/index\.html$/, ""), root));
+      under(index, `${rel(p)}: the index`);
+      for (const e of JSON.parse(readFileSync(file(index), "utf8"))) under(new URL(e.url, index), `${rel(p)}: the result`);
+    }
+    if (!seen) fail("no page links a search index");
+    ok(`${seen} search pages find their index and every result under ${root}`);
   },
 
   // A link per favicon file the site ships, with its attributes.
