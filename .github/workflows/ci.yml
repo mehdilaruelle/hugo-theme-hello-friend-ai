@@ -95,11 +95,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: github.event_name != 'schedule'
-    # The pinned version and the declared minimum.
     strategy:
       fail-fast: false
       matrix:
-        hugo: ["0.164.0", "0.158.0"]
+        hugo: [pinned, minimum]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -185,21 +184,10 @@ jobs:
         with:
           path: hello-friend-ai
 
-      - name: Resolve the newest Hugo and Dart Sass
-        id: latest
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          hugo_version="$(gh api repos/gohugoio/hugo/releases/latest --jq .tag_name | sed 's/^v//')"
-          sass_version="$(gh api repos/sass/dart-sass/releases/latest --jq .tag_name)"
-          echo "Hugo ${hugo_version}, Dart Sass ${sass_version}"
-          echo "hugo=${hugo_version}" >> "${GITHUB_OUTPUT}"
-          echo "sass=${sass_version}" >> "${GITHUB_OUTPUT}"
-
       - uses: ./hello-friend-ai/.github/actions/setup-hugo
         with:
-          hugo-version: ${{ steps.latest.outputs.hugo }}
-          dart-sass-version: ${{ steps.latest.outputs.sass }}
+          hugo-version: latest
+          dart-sass-version: latest
 
       - name: Show toolchain versions
         run: |
