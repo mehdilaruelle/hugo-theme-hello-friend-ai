@@ -4,7 +4,7 @@ description: Installs Hugo extended and Dart Sass. The defaults are the versions
 inputs:
   hugo-version:
     description: Hugo version, without the leading v.
-    default: "0.164.0"
+    default: "0.170.1"
   dart-sass-version:
     description: Dart Sass version, or "none" to leave it out.
     default: "1.102.0"
