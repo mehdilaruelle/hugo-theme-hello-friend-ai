@@ -1276,7 +1276,13 @@ and the one written last replaces the other. The build warns about it
 with a slash.
 
 A page written in another markup, such as Org or AsciiDoc, is copied as its
-plain text: its source would read as broken Markdown.
+plain text: its source would read as broken Markdown. Since Hugo 0.166 an Org
+page builds only when the site's own config allows it, which a theme cannot do:
+
+```toml
+[security]
+  allowContent = ['! ^text/html$'] # Hugo's default without '! ^text/org$'
+```
 
 A list page's Markdown is its title, its own description, its body, then its
 children as links to their own `.md`. The children are listed whole rather than

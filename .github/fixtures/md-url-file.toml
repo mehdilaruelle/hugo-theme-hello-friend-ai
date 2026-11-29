@@ -3,6 +3,6 @@
   home = ["HTML", "llms", "llmsfull"]
   page = ["HTML", "md"]
 
-# Newer Hugo refuses Org content by default; the fixture has an Org page.
+# Hugo 0.166 and later refuse Org content by default; the fixture has an Org page.
 [security]
   allowContent = ['! ^text/html$']
