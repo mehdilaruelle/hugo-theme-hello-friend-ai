@@ -1,0 +1,11 @@
+{{- /* The names in an author value, as strings: a name, a {name} table whose
+       name may be a list, or a list of either. */ -}}
+{{- $names := slice -}}
+{{- range partial "as-list.html" . -}}
+  {{- $name := . -}}
+  {{- if reflect.IsMap . }}{{ $name = .name }}{{ end -}}
+  {{- range partial "as-list.html" $name -}}
+    {{- with . }}{{ $names = $names | append (printf "%v" .) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $names -}}

@@ -26,14 +26,11 @@
 {{- with $author -}}
   {{- $authorNode = cond $guest (dict "@type" "Person" "name" .) $person -}}
   {{- /* One Person per name. */ -}}
-  {{- if and $guest (reflect.IsSlice $.Params.author) -}}
-    {{- $authorNode = slice -}}
-    {{- range $.Params.author -}}
-      {{- $name := . -}}
-      {{- if reflect.IsMap . }}{{ $name = .name }}{{ end -}}
-      {{- with $name -}}
-        {{- $authorNode = $authorNode | append (dict "@type" "Person" "name" (printf "%v" .)) -}}
-      {{- end -}}
+  {{- if $guest -}}
+    {{- $names := partial "author-names.html" $.Params.author -}}
+    {{- if or (reflect.IsSlice $.Params.author) (gt (len $names) 1) -}}
+      {{- $authorNode = slice -}}
+      {{- range $names }}{{ $authorNode = $authorNode | append (dict "@type" "Person" "name" .) }}{{ end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
