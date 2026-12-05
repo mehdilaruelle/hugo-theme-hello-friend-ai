@@ -49,7 +49,7 @@
       "sizeAdjust" "102.33%" "ascentOverride" "94.67%" "descentOverride" "23.60%" "lineGapOverride" "0%"
       "local" $bold)
   -}}
-  {{- range $faces -}}
+  {{- range $face := $faces -}}
     {{- /* The regular face keeps reading the keys straight off params, which is
            where a site that already overrides it wrote them. The other two read
            a table of their own, and either can be set to false on its own to
@@ -60,12 +60,15 @@
     {{- end -}}
     {{- if ne $over false -}}
       {{- if not (reflect.IsMap $over) -}}{{- $over = dict -}}{{- end -}}
-      {{- $sizeAdjust := $over.sizeAdjust | default .sizeAdjust -}}
-      {{- /* A bare number is a percentage, as the defaults are written. */ -}}
-      {{- if ne (printf "%T" $sizeAdjust) "string" }}{{ $sizeAdjust = printf "%v%%" $sizeAdjust }}{{ end -}}
-      {{- $ascent := $over.ascentOverride | default .ascentOverride -}}
-      {{- $descent := $over.descentOverride | default .descentOverride -}}
-      {{- $lineGap := $over.lineGapOverride | default .lineGapOverride -}}
+      {{- $m := dict -}}
+      {{- range slice "sizeAdjust" "ascentOverride" "descentOverride" "lineGapOverride" -}}
+        {{- $v := index $over . -}}
+        {{- /* Not default: it would drop a 0. */ -}}
+        {{- if not (or $v (eq $v 0)) }}{{ $v = index $face . }}{{ end -}}
+        {{- /* A bare number is a percentage, as the defaults are written. */ -}}
+        {{- if ne (printf "%T" $v) "string" }}{{ $v = printf "%v%%" $v }}{{ end -}}
+        {{- $m = merge $m (dict . $v) -}}
+      {{- end -}}
       {{- $local := $over.local | default .local -}}
       {{- $src := slice -}}
       {{- range partial "as-list.html" $local -}}
@@ -77,7 +80,7 @@
       {{- end -}}
       {{- /* Inter's scripts only: its metrics would rescale others (Arabic). */ -}}
       {{- $range := "U+0000-052F,U+1C80-1C8A,U+1D00-1FFF,U+2000-23FF,U+2423,U+2460-27FF,U+2B06-2B1C,U+2C60-2C7F,U+2DE0-2E18,U+A640-A69F,U+A720-A7FF,U+FE20-FE2F,U+FEFF,U+FFFD" -}}
-      {{- $css = printf "%s@font-face{font-family:\"Inter fallback\";%ssrc:%s;size-adjust:%s;ascent-override:%s;descent-override:%s;line-gap-override:%s;unicode-range:%s}" $css $weight (delimit $src ",") $sizeAdjust $ascent $descent $lineGap $range -}}
+      {{- $css = printf "%s@font-face{font-family:\"Inter fallback\";%ssrc:%s;size-adjust:%s;ascent-override:%s;descent-override:%s;line-gap-override:%s;unicode-range:%s}" $css $weight (delimit $src ",") $m.sizeAdjust $m.ascentOverride $m.descentOverride $m.lineGapOverride $range -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
