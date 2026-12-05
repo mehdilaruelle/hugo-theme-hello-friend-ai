@@ -3,17 +3,12 @@
        params.ai.crawlers replaces the generated groups wholesale.
 
        This file is a request. The rest is a matter for the CDN. */ -}}
-{{- $ai := site.Params.ai -}}
-{{- $on := and $ai (reflect.IsMap $ai) -}}
-{{- /* Not param-table.html: it lets false, the likely mistake, pass unwarned. */ -}}
-{{- if and (isset site.Params "ai") (not (reflect.IsMap $ai)) -}}
-  {{- warnidf "ai-shape" "params.ai: expected a table such as [params.ai], got a %T. Ignored." $ai -}}
-{{- end -}}
+{{- $ai := partialCached "param-table.html" "ai" "ai" -}}
 {{- $train := true -}}
 {{- $cite := true -}}
 {{- $search := true -}}
 {{- $custom := "" -}}
-{{- if $on -}}
+{{- if $ai -}}
   {{- if isset $ai "train" -}}{{- $train = partialCached "switch.html" $ai.train $ai.train -}}{{- end -}}
   {{- if isset $ai "cite" -}}{{- $cite = partialCached "switch.html" $ai.cite $ai.cite -}}{{- end -}}
   {{- if isset $ai "search" -}}{{- $search = partialCached "switch.html" $ai.search $ai.search -}}{{- end -}}
@@ -47,7 +42,7 @@ User-agent: *
        everything, but gives the group a rule to read; Content-Signal says the
        same for whatever reads intentions. A Cloudflare proposal, not a
        standard. */}}
-{{- if $on }}
+{{- if $ai }}
 Disallow:
 Content-Signal: search={{ cond $search "yes" "no" }}, ai-input={{ cond $cite "yes" "no" }}, ai-train={{ cond $train "yes" "no" }}
 {{- end }}

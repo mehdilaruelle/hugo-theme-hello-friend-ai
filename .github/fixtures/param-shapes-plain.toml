@@ -33,4 +33,6 @@ enableRobotsTXT = true
 [languages.fr]
   weight = 2
   [languages.fr.params]
-    publisher = false   # falsy: param-table.html would not warn
+    # false is no table either: it warns as well.
+    publisher = false
+    logo      = false
