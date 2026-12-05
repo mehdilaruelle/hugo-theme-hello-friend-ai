@@ -38,7 +38,7 @@
   {{- end -}}
   {{- /* %20, not "+", for mailto: (RFC 6068). safeURL keeps whatsapp:. */ -}}
   {{- $href := printf "%s?%s" .base (replace (querify $params) "+" "%20") -}}
-  {{- $label := .label | default (partial "inline/share-label" .network) }}
+  {{- $label := .label | default (partialCached "inline/share-label" .network .network) }}
 <a class="resp-sharing-button__link" href="{{ $href | safeURL }}" target="{{ .target | default "_blank" }}" rel="noopener{{ if not .follow }} nofollow{{ end }}" aria-label="{{ $label }}" title="{{ $label }}">
   <div class="resp-sharing-button resp-sharing-button--{{ .name }} resp-sharing-button--small"><div aria-hidden="true" class="resp-sharing-button__icon resp-sharing-button__icon--solid">
     {{ partial "icon.html" (dict "name" .name) }}

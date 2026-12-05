@@ -49,7 +49,7 @@
     "inLanguage" .Language.Lang
   -}}
   {{- /* Only the site's may hold markup; the page's own is text: List<String>. */ -}}
-  {{- with .Description | default (partial "string-param.html" (dict "value" site.Params.description "name" "description") | plainify | htmlUnescape) -}}
+  {{- with .Description | default (partialCached "site-description.html" .) -}}
     {{- $data = merge $data (dict "description" .) -}}
   {{- end -}}
   {{- with $author -}}
@@ -99,14 +99,15 @@
     {{- /* The same pages in the same order as list.html puts on the screen, or
            the positions name nothing anybody can see. numberOfItems still
            counts the whole collection. */ -}}
-    {{- $listed := partial "list-pages.html" . -}}
+    {{- $all := partial "list-pages.html" . -}}
+    {{- $listed := $all -}}
     {{- with partial "paginator.html" . -}}{{- $listed = .Pages -}}{{- end -}}
     {{- with $listed -}}
       {{- $items := slice -}}
       {{- range $i, $p := first 20 . -}}
         {{- $items = $items | append (dict "@type" "ListItem" "position" (add $i 1) "url" $p.Permalink "name" (partialCached "title-plain.html" $p $p)) -}}
       {{- end -}}
-      {{- $data = merge $data (dict "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len (partial "list-pages.html" $)) "itemListElement" $items)) -}}
+      {{- $data = merge $data (dict "mainEntity" (dict "@type" "ItemList" "numberOfItems" (len $all) "itemListElement" $items)) -}}
     {{- end -}}
   {{- end -}}
 {{- else if and .IsPage (not .Date.IsZero) -}}
