@@ -71,7 +71,10 @@
 {{- else }}
 {{- $tokens := . }}
 {{- /* A list, not a dict: a dict ranges alphabetically. */}}
-{{- range slice (slice "google" "google-site-verification") (slice "bing" "msvalidate.01") (slice "yandex" "yandex-verification") (slice "baidu" "baidu-site-verification") (slice "pinterest" "p:domain_verify") }}
+{{- range slice
+  (slice "google" "google-site-verification") (slice "bing" "msvalidate.01")
+  (slice "yandex" "yandex-verification") (slice "baidu" "baidu-site-verification")
+  (slice "pinterest" "p:domain_verify") }}
 {{- $tag := index . 1 }}
 {{- range partial "as-list.html" (index $tokens (index . 0) | default slice) }}
 <meta name="{{ $tag }}" content="{{ . }}" />
