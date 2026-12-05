@@ -22,11 +22,12 @@ The posts a reader is most likely to want next. Takes the page.
 
   {{- $pages := slice -}}
   {{- range (where site.RegularPages "Section" .Section).Related . -}}
+    {{- if ge (len $pages) $limit }}{{ break }}{{ end -}}
     {{- if not (partial "noindex.html" .) }}{{ $pages = $pages | append . }}{{ end -}}
   {{- end -}}
 
   {{- /* A heading over an empty list is worse than no section. */ -}}
-  {{- with first $limit $pages }}
+  {{- with $pages }}
   <aside class="related">
     <h2 class="related__title">{{ partialCached "i18n.html" (dict "key" "relatedPosts" "fallback" "Related posts") "relatedPosts" "Related posts" }}</h2>
     <ul class="related__list">

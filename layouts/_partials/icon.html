@@ -1,11 +1,15 @@
-{{- /* Inlines assets/svg/ui/<name>.svg; a missing glyph is a theme bug and stops the build. */ -}}
+{{- /* Inlines assets/svg/ui/<name>.svg; a missing glyph is a theme bug and stops the build.
+       Cached by name: .Content reads the file again on every call. */ -}}
 {{- $name := lower (trim (printf "%v" (.name | default "")) " \t\r\n") -}}
-{{- if findRE `^[a-z0-9][a-z0-9-]*$` $name -}}
-  {{- with resources.Get (printf "svg/ui/%s.svg" $name) -}}
-    {{- .Content | chomp | safeHTML -}}
+{{- partialCached "inline/icon-svg" $name $name -}}
+{{- define "partials/inline/icon-svg" -}}
+  {{- if findRE `^[a-z0-9][a-z0-9-]*$` . -}}
+    {{- with resources.Get (printf "svg/ui/%s.svg" .) -}}
+      {{- .Content | chomp | safeHTML -}}
+    {{- else -}}
+      {{- errorf "icon.html: assets/svg/ui/%s.svg does not exist" . -}}
+    {{- end -}}
   {{- else -}}
-    {{- errorf "icon.html: assets/svg/ui/%s.svg does not exist" $name -}}
+    {{- errorf "icon.html: %q is not an icon name" . -}}
   {{- end -}}
-{{- else -}}
-  {{- errorf "icon.html: %q is not an icon name" $name -}}
 {{- end -}}

@@ -6,9 +6,13 @@
        character; a span opens on a run of backticks and closes on the next run of
        the same length, inside which a backslash is literal; a run with no match
        is literal text. */ -}}
-{{- $c := split .text "" -}}
+{{- $s := string .text -}}
+{{- $out := $s -}}
+{{- /* Only these characters change the text: without one, it comes back as is. */ -}}
+{{- if strings.ContainsAny $s (print "<" (cond (not .label) "" `\[]`) (cond (not .dollar) "" "$")) -}}
+{{- $c := split $s "" -}}
 {{- $n := len $c -}}
-{{- $out := "" -}}
+{{- $out = "" -}}
 {{- $skip := 0 -}}
 {{- range $i, $ch := $c -}}
   {{- if lt $i $skip -}}
@@ -52,5 +56,6 @@
   {{- else -}}
     {{- $out = print $out $ch -}}
   {{- end -}}
+{{- end -}}
 {{- end -}}
 {{- return $out -}}
