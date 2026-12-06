@@ -915,7 +915,8 @@ own `images` and `ogImage`.
 
 An SVG is passed over wherever it appears in that chain — `images` and `cover`,
 at page or site level, alike — since no platform renders one on a card. The
-chain simply continues to the next candidate. Give the site an `ogImage` in PNG
+chain simply continues to the next candidate, starting with the next entry of
+the same `images` list. Give the site an `ogImage` in PNG
 or JPEG and an article illustrated with a diagram still shares with a picture on
 it.
 

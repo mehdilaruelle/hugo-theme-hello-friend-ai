@@ -259,6 +259,11 @@ jobs:
             --config config.toml,../.github/fixtures/markdown-images.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-invariants.mjs public-markdown-images markdown-images
+          # An SVG first in images: the card and the BlogPosting take the next entry.
+          f=public-markdown-images/posts/2026/10/a-diagram-listed-before-a-photo/index.html
+          u=https://example.com/subpath/posts/2026/10/a-diagram-listed-before-a-photo/photo.jpg
+          grep -qF "<meta property=\"og:image\" content=\"$u\">" "$f" && grep -qF "\"image\":\"$u\"" "$f" \
+            || { echo "  BAD  an SVG first in images hides the picture after it"; exit 1; }
           # A % portrait width reaches sizes as vw; imageSizes still sizes a cover.
           HUGO_PARAMS_PORTRAIT_PATH="img/an example.png" HUGO_PARAMS_PORTRAIT_MAXWIDTH="50%" HUGO_PARAMS_IMAGESIZES="99vw" \
             hugo --themesDir ../.. --gc --minify --destination public-portrait \
@@ -388,6 +393,11 @@ jobs:
             hugo --themesDir ../.. --gc --minify --destination public-logo-canon --baseURL "https://example.com/sub/"
           node ../.github/scripts/check-invariants.mjs public-logo-canon logo-path index.html \
             "https://example.com/sub/" "https://example.com/sub/posts/p1/=posts"
+          # relativeURLs, served from a folder the build never named.
+          HUGO_RELATIVEURLS=true HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
+            hugo --themesDir ../.. --gc --minify --destination public-logo-rel --baseURL "https://example.com/"
+          node ../.github/scripts/check-invariants.mjs public-logo-rel logo-path posts/index.html \
+            "https://example.com/mirror/posts/=posts"
 
       # Neither demo ships favicons or overrides a theme file, so these paths
       # were never built.
@@ -767,6 +777,10 @@ jobs:
             grep -qF 'href=../css/custom.css>' "public-relative/$f" && grep -qF 'src=../js/custom.js>' "public-relative/$f" \
               || { echo "  BAD  $f: customCSS or customJS is not relative"; exit 1; }
           done
+          ! grep -o 'url(/[^)]*)' public-relative/main-*.css \
+            || { echo "  BAD  the stylesheet holds a root-relative url(), which relativeURLs never rewrites"; exit 1; }
+          ! grep -rhoE ' poster="?/[^/][^ >]*' public-relative/posts \
+            || { echo "  BAD  a video poster is root-relative, which relativeURLs never rewrites"; exit 1; }
           echo "  head URLs are relative or complete"
 
       # Hugo rewrites neither a data- attribute nor a JSON body.
@@ -1019,8 +1033,10 @@ jobs:
           # A bracketed file name still gets the alt its front matter writes.
           grep -q 'alt="The lake again, from a file whose name holds brackets"' "$f" \
             || { echo "  BAD  05-lake [copy].jpg lost its front-matter alt"; exit 1; }
-          # Neither 04-field.jpg's name nor the French-only 02-lake.fr.jpg moves a picture.
-          for p in "$f" public/fr/posts/2026/02/une-galerie-*/index.html; do
+          # Neither 04-field.jpg's name nor the French-only 02-lake.fr.jpg moves a picture,
+          # under canonifyURLs and a subpath too.
+          for p in "$f" public/fr/posts/2026/02/une-galerie-*/index.html \
+                   public-search-canon/fr/posts/2026/02/une-galerie-*/index.html; do
             order=$(grep -oE 'href="?[^ >"]*/photos/0[1-5]' "$p" | grep -oE '[0-9]+$' | tr -d '\n')
             [[ "$order" =~ ^(0102030405)+$ ]] || { echo "  BAD  ${p#public/}: gallery order $order"; exit 1; }
           done

@@ -23,17 +23,18 @@
 {{- $types := dict "ogv" "ogg" "mov" "quicktime" "m4v" "mp4" -}}
 
 {{- /* Get, not GetMatch: a "[" in a static path would be read as a glob. */ -}}
+{{- /* poster gets .Permalink: relativeURLs rewrites src, never poster. */ -}}
 {{- define "partials/inline/video-url" -}}
   {{- $url := printf "%v" .src -}}
   {{- with or (.page.Resources.Get $url) (resources.Get $url) -}}
-    {{- $url = .RelPermalink -}}
+    {{- $url = cond $.absolute .Permalink .RelPermalink -}}
   {{- else -}}
     {{- $url = partialCached "abs-url.html" $url $url -}}
   {{- end -}}
   {{- return $url -}}
 {{- end -}}
 {{- $poster := "" -}}
-{{- with .Get "poster" }}{{ $poster = partial "inline/video-url" (dict "page" $.Page "src" .) }}{{ end -}}
+{{- with .Get "poster" }}{{ $poster = partial "inline/video-url" (dict "page" $.Page "src" . "absolute" true) }}{{ end -}}
 
 {{- if $src -}}
 <video
