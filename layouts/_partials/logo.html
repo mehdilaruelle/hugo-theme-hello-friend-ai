@@ -50,9 +50,16 @@
                 {{- /* Two exports of one logo share ids: the dark one's, and what
                        points at them, are prefixed. A <style> is page-wide. */ -}}
                 {{- with $variant.ids -}}
-                  {{- $markup = $markup
-                    | replaceRE `(\sid\s*=\s*["'])` (print "${1}" .)
-                    | replaceRE `(\s(?:xlink:)?href\s*=\s*["']#|url\(\s*["']?#)([^"'\s)])` (print "${1}" . "${2}") -}}
+                  {{- $prefix := . -}}
+                  {{- $ids := slice -}}
+                  {{- range findRESubmatch `\sid\s*=\s*["']([^"']+)["']` $markup -}}
+                    {{- $ids = $ids | append (replaceRE `([\\.+*?()|\[\]{}^$])` `\$1` (index . 1)) -}}
+                  {{- end -}}
+                  {{- with $ids -}}
+                    {{- $refs := printf `(\s(?:xlink:)?href\s*=\s*["']#|url\(\s*["']?#)(%s)(["')\s])` (delimit . "|") -}}
+                    {{- $markup = replaceRE $refs (print "${1}" $prefix "${2}${3}") $markup -}}
+                  {{- end -}}
+                  {{- $markup = replaceRE `(\sid\s*=\s*["'])` (print "${1}" $prefix) $markup -}}
                 {{- end -}}
                 {{- if and $logo.pathDark (findRE `<style\b` $markup 1) -}}
                   {{- warnidf "logo-inline-style" "params.logo.inline: %q holds a <style>, whose rules reach the whole page, the other variant included. Write its styles as attributes." $variant.src -}}

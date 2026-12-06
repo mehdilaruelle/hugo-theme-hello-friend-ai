@@ -1052,4 +1052,5 @@ jobs:
             || { echo "  BAD  the dark logo does not point at its own ids"; exit 1; }
           dark=$(grep -o '<svg class="logo__svg logo__img--dark.*' public-logo-pair/index.html | sed 's,</svg>.*,,')
           ! grep -Eq '#(grad|mark)\b' <<< "$dark" || { echo "  BAD  a quoted reference in the dark logo was missed"; exit 1; }
+          grep -qF 'url(#page-level)' <<< "$dark" || { echo "  BAD  a reference to an id outside the dark logo was prefixed"; exit 1; }
           node ../.github/scripts/check-invariants.mjs public-logo-pair unique-ids
