@@ -56,10 +56,11 @@
         theme: want ? 'dark' : 'base',
         darkMode: want,
         // The edge-label pill masks the line behind the text, so it has to be the
-        // surface colour. Mermaid's dark default is a mid grey that leaves the
-        // label at 4.43 on it — the only sub-AA element in a dark diagram.
+        // surface colour: Mermaid's dark default leaves a label at 4.43 on it.
+        // The light tertiaryColor stays out of the dark theme, which derives an
+        // ER relationship label's box from it.
         themeVariables: want
-          ? { tertiaryColor: '#dee3ed', edgeLabelBackground: '#3b3d42' }
+          ? { edgeLabelBackground: '#3b3d42' }
           : { tertiaryColor: '#dee3ed' }
       });
 

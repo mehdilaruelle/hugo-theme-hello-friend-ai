@@ -985,18 +985,26 @@ const checks = {
       ["field-border-color", "background", 3],
       ["field-border-color", "background-secondary", 3],
       ["placeholder-color", "background-secondary", 4.5],
+      ["color-strong", "background-secondary", 4.5],
       ...["note", "tip", "important", "warning", "caution"].map((t) => [`alert-${t}`, "background", 4.5]),
     ];
     const bad = [];
     for (const scheme of ["light", "dark"]) {
       const body = rules(sheet, `:root:where([data-theme=${scheme}])`).join(";");
-      // Three or six digits only: lum() reads no other length.
-      const token = (name) => body.match(new RegExp(`--${name}:\\s*(#(?:[0-9a-fA-F]{3}){1,2})\\b`))?.[1];
+      // Three or six digits, or white and black: lum() reads no other form.
+      const token = (name) => {
+        const v = body.match(new RegExp(`--${name}:\\s*(#(?:[0-9a-fA-F]{3}){1,2}|white|black)\\b`))?.[1];
+        return { white: "#fff", black: "#000" }[v] ?? v;
+      };
       for (const [fg, bg, min] of pairs) {
         if (!token(fg) || !token(bg)) { bad.push(`${scheme}: --${fg} or --${bg} is not a hex colour`); continue; }
         const r = ratio(token(fg), token(bg));
         if (r < min) bad.push(`${scheme}: --${fg} ${token(fg)} on --${bg} ${token(bg)} is ${r.toFixed(2)}:1, under ${min}`);
       }
+      const field = token("background-secondary");
+      if (field && token("color-strong") && token("placeholder-color")
+        && ratio(token("color-strong"), field) <= ratio(token("placeholder-color"), field))
+        bad.push(`${scheme}: a search field's placeholder is brighter than the text typed into it`);
     }
     // The tokens prove nothing if a rule paints a literal outline. normalize.css's
     // Firefox ring is in ButtonText, a system colour, so it is left to the browser.
@@ -1012,6 +1020,8 @@ const checks = {
     if (!rules(sheet.replaceAll('"', ""), ".search-form input[type=search]::placeholder")
       .some((b) => declares(b, "color", "var(--placeholder-color)") && declares(b, "opacity", "1")))
       bad.push(".search-form input::placeholder: not var(--placeholder-color) at full opacity");
+    if (!rules(sheet.replaceAll('"', ""), ".search-form input[type=search]").some((b) => declares(b, "color", "var(--color-strong)")))
+      bad.push(".search-form input: its text is not var(--color-strong)");
     for (const t of ["done", "failed"])
       if (!rules(sheet, `.copy-code.copy-code--${t}`).some((b) => declares(b, "color", `var(--copy-${t})`)))
         bad.push(`.copy-code.copy-code--${t}: no rule in var(--copy-${t}), so the dark theme's button reset wins`);

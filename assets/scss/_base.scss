@@ -634,7 +634,8 @@ pre > code[data-lang]:not([data-lang=""])::before {
     border-radius: 8px;
     font-family: inherit;
     font-size: 1rem;
-    color: inherit;
+    // Not inherit: the dark body colour is dimmer than the placeholder on this fill.
+    color: var(--color-strong);
 
     background: var(--background-secondary);
     border: 1px solid var(--field-border-color);

@@ -309,8 +309,12 @@ worth setting a style:
 ```toml
 [markup.highlight]
   codeFences = true
-  style      = "monokai"
+  style      = "modus-vivendi"
 ```
+
+`modus-vivendi` keeps every token at 4.5:1 or more. Hugo's default, `monokai`,
+does not: its comments are 3.03:1 and its keywords 3.93:1. `github-dark` falls
+short only on line numbers (4.12:1).
 
 The [style gallery](https://xyproto.github.io/splash/docs/) shows what is
 available. A language Chroma does not know is rendered as plain text in the
