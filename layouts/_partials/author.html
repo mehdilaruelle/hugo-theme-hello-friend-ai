@@ -1,19 +1,9 @@
-{{- /* Page author, else site author, else "": a string, a {name} map or a list.
-       Not cond: .name fails on a string. */ -}}
+{{- /* Page author, else site author, else "": a string, a {name} map or a list,
+       a list joined. Not cond: .name fails on a string. */ -}}
 {{- $author := (partialCached "site-author.html" .).name -}}
 {{- with .Params.author -}}
-  {{- if reflect.IsMap . -}}
-    {{- $author = .name -}}
-  {{- else if reflect.IsSlice . -}}
-    {{- $names := slice -}}
-    {{- range . -}}
-      {{- $name := . -}}
-      {{- if reflect.IsMap . }}{{ $name = .name }}{{ end -}}
-      {{- with $name }}{{ $names = $names | append (printf "%v" .) }}{{ end -}}
-    {{- end -}}
-    {{- $author = delimit $names ", " -}}
-  {{- else -}}
-    {{- $author = . -}}
-  {{- end -}}
+  {{- $author = . -}}
+  {{- if reflect.IsMap . }}{{ $author = .name }}{{ end -}}
+  {{- if reflect.IsSlice $author }}{{ $author = delimit (partial "author-names.html" $author) ", " }}{{ end -}}
 {{- end -}}
 {{- return $author -}}
