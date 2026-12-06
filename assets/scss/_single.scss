@@ -41,7 +41,7 @@
 
   // grey is #808080 in both themes and fails AA on each, 3.95:1 light and
   // 3.94:1 dark. The secondary colours pass at 5.02 and 7.48.
-  // A list row's excerpt is a flex item too, so anywhere rather than break-word.
+  // anywhere, not break-word: the excerpt is a flex item.
   &-excerpt {
     overflow-wrap: anywhere;
     font-style: italic;
