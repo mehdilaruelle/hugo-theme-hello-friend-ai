@@ -285,7 +285,9 @@ const checks = {
       fail("no rule hides a submenu Escape dismissed");
     const js = [...walk(dir, ".js")].map((f) => readFileSync(f, "utf8")).join("\n");
     if (!/classList\.add\(["']dropdown--dismissed["']\)/.test(js)) fail("no script dismisses a submenu on Escape");
-    ok("every submenu link spans the panel, and Escape closes a panel hover or focus opened");
+    if (!/pointerType\s*===\s*["']touch["'][\s\S]{0,200}display\s*===\s*["']none["']/.test(js))
+      fail("no script opens a closed submenu on a first tap: a parent with a url navigates instead");
+    ok("every submenu link spans the panel, a first tap opens it, and Escape closes a panel hover or focus opened");
   },
 
   // Each wanted block as "Name=One|*Two|Three", the current part starred.

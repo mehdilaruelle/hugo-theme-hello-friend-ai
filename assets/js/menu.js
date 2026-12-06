@@ -115,6 +115,22 @@
     dropdown.addEventListener("focusin", (e) => dropdown.contains(e.relatedTarget) || show());
   });
 
+  // A tap on a parent that is a link follows it before :focus-within can show
+  // the panel, on a touch screen wider than a phone: the first tap only opens it.
+  document.querySelectorAll(".submenu a.dropbtn").forEach((link) => {
+    const panel = link.parentNode.querySelector(".dropdown-content");
+    let closed = false;
+    link.addEventListener("pointerdown", (event) => {
+      closed = event.pointerType === "touch" && getComputedStyle(panel).display === "none";
+    });
+    link.addEventListener("click", (event) => {
+      if (!closed) return;
+      closed = false;
+      event.preventDefault();
+      link.focus();
+    });
+  });
+
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || isMobile()) return;
     document.querySelectorAll(".submenu .dropdown:hover, .submenu .dropdown:focus-within").forEach((dropdown) => {
