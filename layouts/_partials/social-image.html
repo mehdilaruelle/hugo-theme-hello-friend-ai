@@ -6,7 +6,8 @@
   whose halves disagree shows one picture and names another.
 
   Order: the page's images, its cover, the site's images, then ogImage. An SVG
-  is skipped at every step, so the chain falls through to one that will render.
+  is skipped at every step, within a list too, so the chain falls through to one
+  that will render.
 
   alt and owned are set only for a picture belonging to this page: json-ld.html
   takes it only then, since one file asserted as the subject of two hundred
@@ -19,8 +20,7 @@
 {{- $altIsMarkdown := false -}}
 {{- $owned := false -}}
 {{- if isset .Params "images" -}}
-  {{- $first := partial "first-image.html" .Params.images -}}
-  {{- if and $first (not (partial "is-svg.html" $first)) -}}{{- $img = $first -}}{{- end -}}
+  {{- $img = partial "first-image.html" .Params.images -}}
 {{- end -}}
 {{- with $img -}}
   {{- $alt = partialCached "title-plain.html" $ $ -}}
@@ -42,8 +42,7 @@
 {{- end -}}
 {{- if not $img -}}
   {{- if isset site.Params "images" -}}
-    {{- $first := partial "first-image.html" site.Params.images -}}
-    {{- if and $first (not (partial "is-svg.html" $first)) -}}{{- $img = $first -}}{{- end -}}
+    {{- $img = partial "first-image.html" site.Params.images -}}
   {{- end -}}
 {{- end -}}
 {{- if not $img -}}

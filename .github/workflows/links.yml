@@ -259,6 +259,11 @@ jobs:
             --config config.toml,../.github/fixtures/markdown-images.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-invariants.mjs public-markdown-images markdown-images
+          # An SVG first in images: the card and the BlogPosting take the next entry.
+          f=public-markdown-images/posts/2026/10/a-diagram-listed-before-a-photo/index.html
+          u=https://example.com/subpath/posts/2026/10/a-diagram-listed-before-a-photo/photo.jpg
+          grep -qF "<meta property=\"og:image\" content=\"$u\">" "$f" && grep -qF "\"image\":\"$u\"" "$f" \
+            || { echo "  BAD  an SVG first in images hides the picture after it"; exit 1; }
           # A % portrait width reaches sizes as vw; imageSizes still sizes a cover.
           HUGO_PARAMS_PORTRAIT_PATH="img/an example.png" HUGO_PARAMS_PORTRAIT_MAXWIDTH="50%" HUGO_PARAMS_IMAGESIZES="99vw" \
             hugo --themesDir ../.. --gc --minify --destination public-portrait \
