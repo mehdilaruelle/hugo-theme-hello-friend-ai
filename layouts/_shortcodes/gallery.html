@@ -15,10 +15,9 @@
 {{- end -}}
 {{- /* SVGs cannot be cropped. */ -}}
 {{- $images = where (where $images "ResourceType" "image") "MediaType.SubType" "!=" "svg" -}}
-{{- /* Sorted on the URL below the page's bundle, as `name` replaces .Name and a
-       shared file sits under another language's page. Permalink paths, as
-       canonifyURLs drops a page's subpath; the longest bundle wins, as the
-       English home's / prefixes every other path. */ -}}
+{{- /* Sorted on the URL below the page's, as `name` replaces .Name and a
+       shared file sits under another language's page. Permalink: canonifyURLs
+       drops the subpath. The longest bundle wins: a home's / prefixes every path. */ -}}
 {{- $bundles := slice -}}
 {{- range .Page.AllTranslations -}}
   {{- $dir := strings.TrimSuffix "index.html" (urls.Parse .Permalink).Path -}}
