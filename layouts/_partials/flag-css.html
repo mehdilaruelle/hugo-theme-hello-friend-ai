@@ -19,8 +19,7 @@
       {{- range $class, $dir := dict "" "4x3" ".fis" "1x1" -}}
         {{- $path := printf "flags/%s/%s.svg" $dir $flag -}}
         {{- with resources.Get $path -}}
-          {{- /* Relative to the stylesheet, published at the site root as the
-                 fonts are: relativeURLs never rewrites a CSS body. */ -}}
+          {{- /* Relative to the stylesheet at the site root: relativeURLs never rewrites CSS. */ -}}
           {{- .Publish -}}
           {{- $css = $css | append (printf ".fi-%s%s{background-image:url(%s)}" $flag $class $path) -}}
         {{- else -}}
