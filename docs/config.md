@@ -1166,7 +1166,8 @@ result rather than widening it. Case is ignored, and so are accents: *resume*
 finds *résumé*, because a reader searching for a word is not making that
 distinction; *lodz* finds *Łódź* too. So are Arabic vowel marks, hamza and the tatweel, and
 in Persian the ZWNJ and Arabic-keyboard *ي* and *ك*; Persian and Arabic-Indic digits match
-ASCII ones. A kana's voicing mark is
+ASCII ones. So is the Hindi nukta, and a typed apostrophe finds a curled one: *don't*
+finds *don’t*. A kana's voicing mark is
 not: *シ* does not find *ジ*. A hit in the title counts for more than one in the body, and a
 hit in a tag for more than that; ties are broken by date, newest first.
 

@@ -32,13 +32,16 @@
   // split, so "가" still finds "각".
   // ł đ ø ß ı do not decompose, and Persian is typed with or without the ZWNJ,
   // Arabic yeh and kaf, and its own digits (each block starts at a multiple of 16).
-  const LETTERS = { "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "ı": "i", "ς": "σ", "ي": "ی", "ى": "ی", "ك": "ک" };
+  // Hindi drops the nukta at will. Goldmark curls the content's apostrophes, a
+  // keyboard does not. NFD splits ۀ into ە, not ه, plus hamza: mapped first.
+  const LETTERS = { "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "ı": "i", "ς": "σ", "ي": "ی", "ى": "ی", "ك": "ک", "’": "'", "‘": "'", "ʼ": "'" };
   function fold(s) {
     return (s || "")
       .toLowerCase()
+      .replace(/ۀ/g, "ه")
       .normalize("NFD")
-      .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670\u200c]/g, "")
-      .replace(/[đłøßıςيىك\u0660-\u0669\u06f0-\u06f9]/g, (c) => LETTERS[c] || c.charCodeAt(0) % 16)
+      .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670\u093c\u200c]/g, "")
+      .replace(/[đłøßıςيىك’‘ʼ\u0660-\u0669\u06f0-\u06f9]/g, (c) => LETTERS[c] || c.charCodeAt(0) % 16)
       .replace(/[\u3040-\u30ff][\u3099\u309a]/g, (kana) => kana.normalize("NFC"));
   }
 
