@@ -1050,4 +1050,6 @@ jobs:
           grep -q logo-inline-style <<< "$out" || { echo "  BAD  an inlined <style> did not warn"; exit 1; }
           grep -qF 'fill="url(#hf-logo-dark-grad)"' public-logo-pair/index.html \
             || { echo "  BAD  the dark logo does not point at its own ids"; exit 1; }
+          dark=$(grep -o '<svg class="logo__svg logo__img--dark.*' public-logo-pair/index.html | sed 's,</svg>.*,,')
+          ! grep -Eq '#(grad|mark)\b' <<< "$dark" || { echo "  BAD  a quoted reference in the dark logo was missed"; exit 1; }
           node ../.github/scripts/check-invariants.mjs public-logo-pair unique-ids
