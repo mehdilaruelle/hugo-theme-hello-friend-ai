@@ -16,14 +16,21 @@
 {{- /* SVGs cannot be cropped. */ -}}
 {{- $images = where (where $images "ResourceType" "image") "MediaType.SubType" "!=" "svg" -}}
 {{- /* Sorted on the URL below the page's, as `name` replaces .Name and a
-       shared file sits under another language's page. */ -}}
+       shared file sits under another language's page. Permalink: canonifyURLs
+       drops the subpath. The longest bundle wins: a home's / prefixes every path. */ -}}
+{{- $bundles := slice -}}
+{{- range .Page.AllTranslations -}}
+  {{- $dir := strings.TrimSuffix "index.html" (urls.Parse .Permalink).Path -}}
+  {{- /* uglyURLs: x.html's files are under x/. */ -}}
+  {{- if not (strings.HasSuffix $dir "/") }}{{ $dir = printf "%s/" (strings.TrimSuffix (path.Ext $dir) $dir) }}{{ end -}}
+  {{- $bundles = $bundles | append $dir -}}
+{{- end -}}
 {{- $files := slice -}}
 {{- range $images -}}
-  {{- $path := (urls.Parse .RelPermalink).Path -}}
-  {{- range $.Page.AllTranslations -}}
-    {{- $page := (urls.Parse .RelPermalink).Path -}}
-    {{- if strings.HasPrefix $path $page }}{{ $path = strings.TrimPrefix (strings.TrimSuffix "/" $page) $path }}{{ break }}{{ end -}}
-  {{- end -}}
+  {{- $path := (urls.Parse .Permalink).Path -}}
+  {{- $bundle := "" -}}
+  {{- range $bundles }}{{ if and (strings.HasPrefix $path .) (gt (len .) (len $bundle)) }}{{ $bundle = . }}{{ end }}{{ end -}}
+  {{- $path = strings.TrimPrefix (strings.TrimSuffix "/" $bundle) $path -}}
   {{- $files = $files | append (dict "path" $path "image" .) -}}
 {{- end -}}
 {{- $images = sort $files "path" -}}
