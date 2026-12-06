@@ -652,9 +652,17 @@ const checks = {
         if (name.endsWith("description")) descriptions += check(p, name, attr(m[0], "content") ?? "");
       }
     }
+    let results = 0;
+    for (const p of walk(dir, ".json")) {
+      if (!p.endsWith("index.json")) continue;
+      for (const e of JSON.parse(readFileSync(p, "utf8"))) {
+        results += check(p, "search summary", e.summary);
+        check(p, "search content", e.content);
+      }
+    }
     if (bad.length) fail("a summary starts with code line numbers", bad.slice(0, 5).join("\n"));
-    if (!excerpts || !descriptions) fail(`no excerpt and description show ${want}, so nothing was tested`);
-    ok(`${excerpts} excerpts and ${descriptions} descriptions start with the code, not its line numbers`);
+    if (!excerpts || !descriptions || !results) fail(`no excerpt, description and search result show ${want}, so nothing was tested`);
+    ok(`${excerpts} excerpts, ${descriptions} descriptions and ${results} search results start with the code, not its line numbers`);
   },
   // A tag in a title is text, and the title's Markdown still renders.
   "title-html"(page, want) {
