@@ -23,7 +23,7 @@
                    hidden one is never fetched. */ -}}
             {{- $variants := slice (dict "src" . "class" "") -}}
             {{- with $logo.pathDark -}}
-              {{- $variants = slice (dict "src" $logo.path "class" " logo__img--light") (dict "src" . "class" " logo__img--dark") -}}
+              {{- $variants = slice (dict "src" $logo.path "class" " logo__img--light") (dict "src" . "class" " logo__img--dark" "ids" "hf-logo-dark-") -}}
             {{- end -}}
             {{- $inline := partialCached "switch.html" $logo.inline $logo.inline -}}
             {{- range $variants -}}
@@ -47,6 +47,19 @@
                 {{- /* Strip what HTML does not allow, and merge our class into
                        the root's own: a second class attribute is ignored. */ -}}
                 {{- $markup := .Content | replaceRE `(?s)<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->` "" | strings.TrimSpace -}}
+                {{- /* Two exports of one logo share ids: the dark one's, and what
+                       points at them, are prefixed. A <style> is page-wide. */ -}}
+                {{- with $variant.ids -}}
+                  {{- $prefix := . -}}
+                  {{- range findRESubmatch `\sid="([^"]+)"` $markup -}}
+                    {{- $id := index . 1 -}}
+                    {{- $markup = replace (replace $markup (printf `url(#%s)` $id) (printf `url(#%s%s)` $prefix $id)) (printf `href="#%s"` $id) (printf `href="#%s%s"` $prefix $id) -}}
+                  {{- end -}}
+                  {{- $markup = replaceRE `(\sid=")` (print "${1}" $prefix) $markup -}}
+                {{- end -}}
+                {{- if and $logo.pathDark (findRE `<style\b` $markup 1) -}}
+                  {{- warnidf "logo-inline-style" "params.logo.inline: %q holds a <style>, whose rules reach the whole page, the other variant included. Write its styles as attributes." $variant.src -}}
+                {{- end -}}
                 {{- $name := ` aria-hidden="true"` -}}
                 {{- with $alt }}{{ $name = printf ` role="img" aria-label="%s"` (htmlEscape .) }}{{ end -}}
                 {{- with findRE `^<svg\b[^>]*>` $markup 1 -}}

@@ -304,6 +304,10 @@ prolog, any doctype and comments are dropped, and the root element gets the
 width comes from that ratio.
 
 `inline` and `pathDark` combine: both files are inlined, one shown at a time.
+The dark file's ids, and the `url(#…)` and `href="#…"` pointing at them, are
+prefixed, so the two never clash. A `<style>` inside either file would style
+the whole page, the other logo included, so the build warns: write those
+styles as attributes.
 
 None of this reaches the structured data, whose logo is
 `params.publisher.logo`, see [SEO](seo.md).
