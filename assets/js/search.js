@@ -32,8 +32,8 @@
   // split, so "가" still finds "각".
   // ł đ ø ß ı do not decompose, and Persian is typed with or without the ZWNJ,
   // Arabic yeh and kaf, and its own digits (each block starts at a multiple of 16).
-  // Hindi drops the nukta at will. Goldmark curls the content's apostrophes, a
-  // keyboard does not. NFD splits ۀ into ە, not ه, plus hamza: composed and mapped first.
+  // Hindi drops the nukta; content apostrophes are curled, typed ones are not.
+  // ۀ is mapped before NFD, which would split it into ە, not ه.
   const LETTERS = { "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "ı": "i", "ς": "σ", "ي": "ی", "ى": "ی", "ك": "ک", "’": "'", "‘": "'", "ʼ": "'" };
   function fold(s) {
     return (s || "")
