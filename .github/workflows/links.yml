@@ -388,6 +388,11 @@ jobs:
             hugo --themesDir ../.. --gc --minify --destination public-logo-canon --baseURL "https://example.com/sub/"
           node ../.github/scripts/check-invariants.mjs public-logo-canon logo-path index.html \
             "https://example.com/sub/" "https://example.com/sub/posts/p1/=posts"
+          # relativeURLs, served from a folder the build never named.
+          HUGO_RELATIVEURLS=true HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
+            hugo --themesDir ../.. --gc --minify --destination public-logo-rel --baseURL "https://example.com/"
+          node ../.github/scripts/check-invariants.mjs public-logo-rel logo-path posts/index.html \
+            "https://example.com/mirror/posts/=posts"
 
       # Neither demo ships favicons or overrides a theme file, so these paths
       # were never built.
@@ -762,6 +767,10 @@ jobs:
             grep -qF 'href=../css/custom.css>' "public-relative/$f" && grep -qF 'src=../js/custom.js>' "public-relative/$f" \
               || { echo "  BAD  $f: customCSS or customJS is not relative"; exit 1; }
           done
+          ! grep -o 'url(/[^)]*)' public-relative/main-*.css \
+            || { echo "  BAD  the stylesheet holds a root-relative url(), which relativeURLs never rewrites"; exit 1; }
+          ! grep -rhoE ' poster="?/[^/][^ >]*' public-relative/posts \
+            || { echo "  BAD  a video poster is root-relative, which relativeURLs never rewrites"; exit 1; }
           echo "  head URLs are relative or complete"
 
       # Hugo rewrites neither a data- attribute nor a JSON body.
