@@ -6,6 +6,7 @@
 */ -}}
 {{- if and (partialCached "switch.html" .Site.Params.EnableGlobalLanguageMenu .Site.Params.EnableGlobalLanguageMenu) hugo.IsMultilingual -}}
 {{- $page := . -}}
+{{- $translations := partial "listable.html" .AllTranslations -}}
 {{- $label := partialCached "i18n.html" (dict "key" "language" "fallback" "Language") "language" "Language" -}}
 <details class="language-switcher">
     <summary class="language-switcher__toggle" title="{{ $label }}">
@@ -23,7 +24,7 @@
         {{- range hugo.Sites }}
             {{- $lang := .Language -}}
             {{- $url := .Home.Permalink -}}
-            {{- range partial "listable.html" $page.AllTranslations -}}
+            {{- range $translations -}}
                 {{- if eq .Language.Lang $lang.Lang -}}{{ $url = .Permalink }}{{- end -}}
             {{- end -}}
             {{- $name := $lang.Label | default (upper $lang.Lang) -}}

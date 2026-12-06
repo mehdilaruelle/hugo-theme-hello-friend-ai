@@ -1,7 +1,8 @@
 <meta charset="UTF-8">
 {{- /* Without max-image-preview:large Google may show a thumbnail where the
        theme's covers would fill the width. */ -}}
-{{ if partial "noindex.html" . }}
+{{- $noindex := partial "noindex.html" . -}}
+{{ if $noindex }}
 <meta name="robots" content="noindex" />
 {{ else }}
 <meta name="robots" content="max-image-preview:large" />
@@ -68,20 +69,16 @@
 {{- if not (reflect.IsMap .) }}
 {{- warnidf "verification-shape" "params.verification: expected a table such as { google = \"...\" }, got a %T. No verification tag is written." . }}
 {{- else }}
-{{- range partial "as-list.html" (.google | default slice) }}
-<meta name="google-site-verification" content="{{ . }}" />
+{{- $tokens := . }}
+{{- /* A list, not a dict: a dict ranges alphabetically. */}}
+{{- range slice
+  (slice "google" "google-site-verification") (slice "bing" "msvalidate.01")
+  (slice "yandex" "yandex-verification") (slice "baidu" "baidu-site-verification")
+  (slice "pinterest" "p:domain_verify") }}
+{{- $tag := index . 1 }}
+{{- range partial "as-list.html" (index $tokens (index . 0) | default slice) }}
+<meta name="{{ $tag }}" content="{{ . }}" />
 {{- end }}
-{{- range partial "as-list.html" (.bing | default slice) }}
-<meta name="msvalidate.01" content="{{ . }}" />
-{{- end }}
-{{- range partial "as-list.html" (.yandex | default slice) }}
-<meta name="yandex-verification" content="{{ . }}" />
-{{- end }}
-{{- range partial "as-list.html" (.baidu | default slice) }}
-<meta name="baidu-site-verification" content="{{ . }}" />
-{{- end }}
-{{- range partial "as-list.html" (.pinterest | default slice) }}
-<meta name="p:domain_verify" content="{{ . }}" />
 {{- end }}
 {{- end }}
 {{- end }}
@@ -89,7 +86,7 @@
 {{- /* Only the first pager carries the set: beyond it every .Permalink below is
        the first page of its language, so the set would neither contain the page
        carrying it -- which Google requires -- nor name canonical URLs. */ -}}
-{{- if and .IsTranslated (eq $pager 1) (not (partial "noindex.html" .)) }}
+{{- if and .IsTranslated (eq $pager 1) (not $noindex) }}
 {{- /* hugo.Sites is ordered by language weight, so its first entry takes the
        x-default alongside its own hreflang. */ -}}
 {{- $primary := (index hugo.Sites 0).Language.Lang }}
