@@ -313,6 +313,14 @@ jobs:
           # No post here has a category.
           grep -q '<meta name=robots content="noindex' $p/categories/index.html && ! grep -q 'posts-list' $p/categories/index.html \
             && ! grep -q '/categories/<' $p/sitemap.xml || { echo "  BAD  an unused taxonomy is indexable, or renders an empty list"; exit 1; }
+          # drafts/ holds only a draft, yet Hugo makes it a section.
+          grep -q '<meta name=robots content="noindex' $p/drafts/index.html && ! grep -q '/drafts/<' $p/sitemap.xml \
+            || { echo "  BAD  a section with nothing to list is indexable, or in the sitemap"; exit 1; }
+          # A main section with no page of its own: no Archives button on the 404 page.
+          hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-section-unrendered \
+            --contentDir ../.github/fixtures/main-section-unrendered --baseURL "https://example.com/subpath/"
+          ! grep -qE '<a href>|Archives' public-section-unrendered/404.html \
+            || { echo "  BAD  the 404 page links a main section that has no page"; exit 1; }
           hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-series-off \
             --contentDir ../.github/fixtures/series --baseURL "https://example.com/subpath/" \
             --config config.toml,../.github/fixtures/series-off.toml
