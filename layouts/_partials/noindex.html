@@ -12,7 +12,6 @@ Whether this page is kept out of a search engine's index. Returns a boolean.
 {{- $noindex := partialCached "switch.html" .Params.noindex .Params.noindex -}}
 {{- if or (eq .Layout "search") (eq .Kind "404") (not .Permalink) -}}{{- $noindex = true -}}{{- end -}}
 {{- with .Params.build }}{{ if and (reflect.IsMap .) (eq .render "link") }}{{ $noindex = true }}{{ end }}{{ end -}}
-{{- /* A list with nothing to list and no page of its own is as empty: a taxonomy
-       no post uses, a section of drafts or of render: link pages. */ -}}
+{{- /* A list with nothing to list and no page of its own: an unused taxonomy, a section of drafts. */ -}}
 {{- if and (in (slice "section" "term" "taxonomy") .Kind) (not .File) (not (partial "list-pages.html" .)) }}{{ $noindex = true }}{{ end -}}
 {{- return $noindex -}}
