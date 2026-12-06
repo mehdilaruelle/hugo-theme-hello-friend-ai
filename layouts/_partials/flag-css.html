@@ -19,7 +19,10 @@
       {{- range $class, $dir := dict "" "4x3" ".fis" "1x1" -}}
         {{- $path := printf "flags/%s/%s.svg" $dir $flag -}}
         {{- with resources.Get $path -}}
-          {{- $css = $css | append (printf ".fi-%s%s{background-image:url(%s)}" $flag $class .RelPermalink) -}}
+          {{- /* Relative to the stylesheet, published at the site root as the
+                 fonts are: relativeURLs never rewrites a CSS body. */ -}}
+          {{- .Publish -}}
+          {{- $css = $css | append (printf ".fi-%s%s{background-image:url(%s)}" $flag $class $path) -}}
         {{- else -}}
           {{- /* Loud, not silent: translation-link.html only falls back to the
                  language code when the entry is missing, so a bad mapping

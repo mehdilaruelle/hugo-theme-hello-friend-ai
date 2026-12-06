@@ -68,11 +68,13 @@
             {{- end -}}
         {{ else }}
             <span class="logo__mark" aria-hidden="true">{{ with $logo.logoMark }}{{ . }}{{ else }}>{{ end }}</span>
-            {{- /* Where the site starts, for logo.js. Permalink: canonifyURLs
+            {{- /* Where the site starts, for logo.js: the logo's own link, which
+                   canonifyURLs and relativeURLs rewrite like any href, unless
+                   logoHomeLink points it elsewhere. Permalink: canonifyURLs
                    drops the subpath from RelPermalink. */ -}}
             {{- $cursorPath := partialCached "switch.html" $logo.logoCursorPathname $logo.logoCursorPathname -}}
             <span class="logo__text{{ if $cursorPath }} logo__pathname{{ end }}"
-                  {{- if $cursorPath }} data-base="{{ replaceRE `[^/]*$` "" (urls.Parse .Site.Home.Permalink).EscapedPath }}"{{ end }}>
+                  {{- if and $cursorPath (ne $home .Site.Home.RelPermalink) }} data-base="{{ replaceRE `[^/]*$` "" (urls.Parse .Site.Home.Permalink).EscapedPath }}"{{ end }}>
                 {{ with $logo.logoText }}{{ . }}{{ else }}hello{{ end }}</span>
             <span class="logo__cursor">
             </span>
