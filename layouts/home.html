@@ -31,7 +31,7 @@
                 {{- with partial "string-param.html" (dict "value" $portrait.Path "name" "portrait.path") }}
                 {{ partial "image.html" (dict
                   "src" .
-                  "alt" $portrait.Alt
+                  "alt" (partial "string-param.html" (dict "value" $portrait.Alt "name" "portrait.alt"))
                   "position" "circle portrait"
                   "loading" "eager"
                   "fetchpriority" "high"
