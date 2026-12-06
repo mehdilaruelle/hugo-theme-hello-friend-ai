@@ -55,10 +55,8 @@
         startOnLoad: false,
         theme: want ? 'dark' : 'base',
         darkMode: want,
-        // The edge-label pill masks the line behind the text, so it has to be the
-        // surface colour: Mermaid's dark default leaves a label at 4.43 on it.
-        // The light tertiaryColor stays out of the dark theme, which derives an
-        // ER relationship label's box from it.
+        // The edge-label pill takes the surface colour (Mermaid's dark default
+        // leaves a label at 4.43). No tertiaryColor in dark: ER labels derive their box from it.
         themeVariables: want
           ? { edgeLabelBackground: '#3b3d42' }
           : { tertiaryColor: '#dee3ed' }
