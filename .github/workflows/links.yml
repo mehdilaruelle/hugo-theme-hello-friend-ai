@@ -438,7 +438,7 @@ jobs:
             || { echo "  BAD  a themeColor table was written, or did not warn"; exit 1; }
           grep -qF '<meta name="author" content="Ann, Bob"' public-shapes/index.html && grep -qF '"name":"Ann, Bob"' public-shapes/index.html \
             || { echo "  BAD  a list of site authors is not joined"; exit 1; }
-          ! grep -q 'data-theme=' public-shapes/index.html || { echo "  BAD  an unknown defaultTheme was written"; exit 1; }
+          ! grep -q 'data-theme=\|aria-pressed=' public-shapes/index.html || { echo "  BAD  an unknown defaultTheme was written"; exit 1; }
           grep -q 'logo__cursor{animation-duration:0s}' public-shapes/main-*.css || { echo "  BAD  logoCursorAnimate = 0 was ignored"; exit 1; }
           f=public-shapes/posts/2014/09/creating-a-new-theme/index.html
           grep -q ' 1200w"' "$f" && ! grep -q ' 1400w' "$f" || { echo "  BAD  imageMaxWidth = \"1200px\" does not cap srcset at 1200"; exit 1; }
@@ -525,6 +525,11 @@ jobs:
         run: |
           hugo --themesDir ../.. --gc --minify --config ../exampleSite/config.toml,config.toml \
             --baseURL "https://example.com/subpath/showcase/"
+
+      # The toggle's state before main.js runs, or without it.
+      - name: Check the theme toggle starts pressed under defaultTheme = "dark"
+        working-directory: hello-friend-ai/showcaseSite
+        run: grep -Eq 'class="?theme-toggle[^>]*aria-pressed="?true' public/index.html || { echo "  BAD  the toggle is not pressed"; exit 1; }
 
       - name: Check every internal link and asset in the showcase
         working-directory: hello-friend-ai/showcaseSite
