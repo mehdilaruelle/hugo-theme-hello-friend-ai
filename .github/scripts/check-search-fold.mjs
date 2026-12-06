@@ -37,7 +37,8 @@ const cases = [
   ["don’t", "don't", true],
   ["м'ясо", "мʼясо", true],     // Ukrainian's modifier-letter apostrophe
   ["خانه", "خانۀ", true],       // the precomposed ezafe
-  ["خانه", "خانهٔ", true],       // the same, decomposed
+  ["خانه", "خانە\u0654", true], // the same, decomposed
+  ["خانه", "خانهٔ", true],       // typed as ه plus hamza
   ["ه", "ە", false],           // Sorani ae is another letter
   ["जरूर", "ज़रूर", true],       // Hindi, typed without the nukta
   ["फ़िल्म", "फिल्म", true],
