@@ -15,15 +15,21 @@
 {{- end -}}
 {{- /* SVGs cannot be cropped. */ -}}
 {{- $images = where (where $images "ResourceType" "image") "MediaType.SubType" "!=" "svg" -}}
-{{- /* Sorted on the URL below the page's, as `name` replaces .Name and a
-       shared file sits under another language's page. */ -}}
+{{- /* Sorted on the URL below the page's bundle, as `name` replaces .Name and a
+       shared file sits under another language's page. Permalink on both sides:
+       canonifyURLs drops the subpath from a page's RelPermalink only. The
+       bundle is the page's directory (uglyURLs: x.html's is x/), the longest
+       that matches: the English home's / prefixes every other home's files. */ -}}
 {{- $files := slice -}}
 {{- range $images -}}
-  {{- $path := (urls.Parse .RelPermalink).Path -}}
+  {{- $path := (urls.Parse .Permalink).Path -}}
+  {{- $bundle := "" -}}
   {{- range $.Page.AllTranslations -}}
-    {{- $page := (urls.Parse .RelPermalink).Path -}}
-    {{- if strings.HasPrefix $path $page }}{{ $path = strings.TrimPrefix (strings.TrimSuffix "/" $page) $path }}{{ break }}{{ end -}}
+    {{- $dir := strings.TrimSuffix "index.html" (urls.Parse .Permalink).Path -}}
+    {{- if not (strings.HasSuffix $dir "/") }}{{ $dir = printf "%s/" (strings.TrimSuffix (path.Ext $dir) $dir) }}{{ end -}}
+    {{- if and (strings.HasPrefix $path $dir) (gt (len $dir) (len $bundle)) }}{{ $bundle = $dir }}{{ end -}}
   {{- end -}}
+  {{- $path = strings.TrimPrefix (strings.TrimSuffix "/" $bundle) $path -}}
   {{- $files = $files | append (dict "path" $path "image" .) -}}
 {{- end -}}
 {{- $images = sort $files "path" -}}
