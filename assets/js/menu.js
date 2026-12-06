@@ -115,8 +115,7 @@
     dropdown.addEventListener("focusin", (e) => dropdown.contains(e.relatedTarget) || show());
   });
 
-  // A tap on a parent that is a link follows it before :focus-within can show
-  // the panel, on a touch screen wider than a phone: the first tap only opens it.
+  // On a touch screen wider than a phone, a first tap on a parent link opens its panel.
   document.querySelectorAll(".submenu a.dropbtn").forEach((link) => {
     const panel = link.parentNode.querySelector(".dropdown-content");
     let closed = false;
