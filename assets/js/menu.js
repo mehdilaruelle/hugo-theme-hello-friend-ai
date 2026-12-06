@@ -123,10 +123,13 @@
     link.addEventListener("pointerdown", (event) => {
       closed = event.pointerType === "touch" && getComputedStyle(panel).display === "none";
     });
+    // A scroll that starts on the link ends with no click.
+    link.addEventListener("pointercancel", () => (closed = false));
     link.addEventListener("click", (event) => {
       if (!closed) return;
       closed = false;
       event.preventDefault();
+      link.parentNode.classList.remove("dropdown--dismissed");
       link.focus();
     });
   });
