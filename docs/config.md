@@ -188,6 +188,8 @@ is one Hugo knows, such as `zh-Hans-CN` or `zh-Hant-TW` (`zh-CN` is not):
   locale = "zh-Hans-CN"
 ```
 
+`og:locale` drops the script subtag, as Open Graph wants: `zh_CN`.
+
 For a date in each language's own order, set `dateformShort` per language for
 zh, ja, ko and ar:
 
@@ -304,6 +306,10 @@ prolog, any doctype and comments are dropped, and the root element gets the
 width comes from that ratio.
 
 `inline` and `pathDark` combine: both files are inlined, one shown at a time.
+The dark file's ids, and the `url(#…)` and `href="#…"` pointing at them, are
+prefixed, so the two never clash. A `<style>` inside either file would style
+the whole page, the other logo included, so the build warns: write those
+styles as attributes.
 
 None of this reaches the structured data, whose logo is
 `params.publisher.logo`, see [SEO](seo.md).
@@ -915,7 +921,8 @@ own `images` and `ogImage`.
 
 An SVG is passed over wherever it appears in that chain — `images` and `cover`,
 at page or site level, alike — since no platform renders one on a card. The
-chain simply continues to the next candidate. Give the site an `ogImage` in PNG
+chain simply continues to the next candidate, starting with the next entry of
+the same `images` list. Give the site an `ogImage` in PNG
 or JPEG and an article illustrated with a diagram still shares with a picture on
 it.
 
@@ -1166,7 +1173,8 @@ result rather than widening it. Case is ignored, and so are accents: *resume*
 finds *résumé*, because a reader searching for a word is not making that
 distinction; *lodz* finds *Łódź* too. So are Arabic vowel marks, hamza and the tatweel, and
 in Persian the ZWNJ and Arabic-keyboard *ي* and *ك*; Persian and Arabic-Indic digits match
-ASCII ones. A kana's voicing mark is
+ASCII ones. So is the Hindi nukta, and a typed apostrophe finds a curled one: *don't*
+finds *don’t*. A kana's voicing mark is
 not: *シ* does not find *ジ*. A hit in the title counts for more than one in the body, and a
 hit in a tag for more than that; ties are broken by date, newest first.
 

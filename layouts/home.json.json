@@ -11,20 +11,18 @@
   Set searchable = false in a page's front matter to keep it out.
 
   Each url is relative to the index, since Hugo's URL modes never rewrite a
-  JSON body, and starts with ./ so that a colon in it is not read as a scheme.
+  JSON body, and starts with ./ (or ../ for a front-matter url outside the
+  language's directory) so that a colon in it is not read as a scheme.
 
-  htmlUnescape appears twice, and each one has its own job. .Plain leaves
-  the entities the renderer produced — the apostrophes Goldmark turns into
-  &rsquo;, and so on — so the first decodes those, and truncate then counts
-  real characters rather than the four to eight an entity spells one with.
-  truncate escapes whatever it returns, so the second undoes that. Without
-  either, a search for a word next to a quote or an angle bracket finds
-  nothing.
+  flatten.html drops code line numbers and decodes entities, so truncate counts
+  real characters; truncate escapes what it returns, and htmlUnescape undoes
+  that, or a word next to a quote would not be found.
 */ -}}
 {{- $limit := int (float (site.Params.searchContentLimit | default 0)) -}}
 {{- if le $limit 0 }}{{ $limit = 4000 }}{{ end -}}
 {{- $index := slice -}}
 {{- $dir := replaceRE `[^/]*$` "" (.OutputFormats.Get "json").RelPermalink -}}
+{{- $up := strings.Repeat (sub (strings.Count "/" $dir) 1) "../" -}}
 {{- /* range then if, not where: where cannot call a partial, and its typed
        compare dropped every page whose searchable was a string. */ -}}
 {{- range partial "listable.html" site.RegularPages -}}
@@ -35,11 +33,11 @@
     {{- if not .Date.IsZero -}}{{- $date = .Date.Format "2006-01-02" -}}{{- end -}}
     {{- $index = $index | append (dict
         "title"   (partial "title-plain.html" .)
-        "url"     (cond (hasPrefix .RelPermalink $dir) (printf "./%s" (strings.TrimPrefix $dir .RelPermalink)) .RelPermalink)
+        "url"     (cond (hasPrefix .RelPermalink $dir) (printf "./%s" (strings.TrimPrefix $dir .RelPermalink)) (print $up (strings.TrimPrefix "/" .RelPermalink)))
         "date"    $date
         "tags"    (partial "as-list.html" (.Params.tags | default slice))
-        "summary" (.Summary | plainify | htmlUnescape | chomp)
-        "content" (.Plain | htmlUnescape | chomp | truncate $limit "" | htmlUnescape)
+        "summary" (partial "flatten.html" .Summary)
+        "content" (partial "flatten.html" .Content | truncate $limit "" | htmlUnescape)
     ) -}}
   {{- end -}}
 {{- end -}}

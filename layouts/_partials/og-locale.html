@@ -1,0 +1,2 @@
+{{- /* Open Graph wants language_TERRITORY: a script subtag (zh-Hans-CN) goes. */ -}}
+{{- return replace (replaceRE `^([A-Za-z]{2,3})-[A-Za-z]{4}(-|$)` "${1}${2}" .) "-" "_" -}}
