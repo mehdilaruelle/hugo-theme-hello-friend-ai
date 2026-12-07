@@ -278,8 +278,9 @@ No. Everything is produced at build time.
 
 The answer takes Markdown. Repeat the shortcode for each pair; they collect into
 one `FAQPage` per page. The `<details>` opens without JavaScript. An answer's
-own ids (footnotes, headings, code line anchors) are prefixed with `faq<N>-`, so
-they never clash with the page's or another answer's.
+own ids (footnotes, headings, code line anchors) are prefixed with `faq<N>-`
+(`faq<N>-<M>-` inside another shortcode, such as `details`), so they never clash
+with the page's or another answer's.
 
 Use it where a page really is a list of questions, and nowhere else — it is the
 only shortcode here that asks you to write content in a particular shape, and a
@@ -309,8 +310,12 @@ worth setting a style:
 ```toml
 [markup.highlight]
   codeFences = true
-  style      = "monokai"
+  style      = "modus-vivendi"
 ```
+
+`modus-vivendi` keeps every token at 4.5:1 or more. Hugo's default, `monokai`,
+does not: its comments are 3.03:1 and its keywords 3.93:1. `github-dark` falls
+short only on line numbers (4.12:1).
 
 The [style gallery](https://xyproto.github.io/splash/docs/) shows what is
 available. A language Chroma does not know is rendered as plain text in the

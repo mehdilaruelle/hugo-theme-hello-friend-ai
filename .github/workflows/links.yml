@@ -214,6 +214,18 @@ jobs:
           test -f "$f" && ! grep -qF 'Last updated' "$f" \
             || { echo "  BAD  the date in another time zone reads as an update"; exit 1; }
           echo "  the date in another time zone is not an update"
+          for f in a-lastmod-before-the-date edited-before-it-was-published; do
+            f=public-seo-shapes/posts/2024/01/$f/index.html
+            test -f "$f" && ! grep -qF 'Last updated' "$f" \
+              || { echo "  BAD  $f: a lastmod before the date or the publication reads as an update"; exit 1; }
+          done
+          grep -qF 'Last updated' public-seo-shapes/posts/2024/02/written-in-2024-edited-since/index.html \
+            || { echo "  BAD  a later lastmod is not shown"; exit 1; }
+          for f in index.xml posts/index.xml; do
+            grep -qF '<lastBuildDate>Mon, 02 Nov 2026 09:00:00 +0000' "public-seo-shapes/$f" \
+              || { echo "  BAD  $f: lastBuildDate is not the newest lastmod"; exit 1; }
+          done
+          echo "  only a later lastmod is an update, and it moves the feeds' lastBuildDate"
           node ../.github/scripts/check-invariants.mjs public-seo-shapes title-plain \
             posts/2026/10/cheap-or-dear/index.html 'Cheap ($$) or dear ($$$$)?'
 
@@ -259,6 +271,11 @@ jobs:
             --config config.toml,../.github/fixtures/markdown-images.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-invariants.mjs public-markdown-images markdown-images
+          # An SVG first in images: the card and the BlogPosting take the next entry.
+          f=public-markdown-images/posts/2026/10/a-diagram-listed-before-a-photo/index.html
+          u=https://example.com/subpath/posts/2026/10/a-diagram-listed-before-a-photo/photo.jpg
+          grep -qF "<meta property=\"og:image\" content=\"$u\">" "$f" && grep -qF "\"image\":\"$u\"" "$f" \
+            || { echo "  BAD  an SVG first in images hides the picture after it"; exit 1; }
           # A % portrait width reaches sizes as vw; imageSizes still sizes a cover.
           HUGO_PARAMS_PORTRAIT_PATH="img/an example.png" HUGO_PARAMS_PORTRAIT_MAXWIDTH="50%" HUGO_PARAMS_IMAGESIZES="99vw" \
             hugo --themesDir ../.. --gc --minify --destination public-portrait \
@@ -396,6 +413,11 @@ jobs:
             hugo --themesDir ../.. --gc --minify --destination public-logo-canon --baseURL "https://example.com/sub/"
           node ../.github/scripts/check-invariants.mjs public-logo-canon logo-path index.html \
             "https://example.com/sub/" "https://example.com/sub/posts/p1/=posts"
+          # relativeURLs, served from a folder the build never named.
+          HUGO_RELATIVEURLS=true HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
+            hugo --themesDir ../.. --gc --minify --destination public-logo-rel --baseURL "https://example.com/"
+          node ../.github/scripts/check-invariants.mjs public-logo-rel logo-path posts/index.html \
+            "https://example.com/mirror/posts/=posts"
 
       # Neither demo ships favicons or overrides a theme file, so these paths
       # were never built.
@@ -446,7 +468,7 @@ jobs:
             || { echo "  BAD  a themeColor table was written, or did not warn"; exit 1; }
           grep -qF '<meta name="author" content="Ann, Bob"' public-shapes/index.html && grep -qF '"name":"Ann, Bob"' public-shapes/index.html \
             || { echo "  BAD  a list of site authors is not joined"; exit 1; }
-          ! grep -q 'data-theme=' public-shapes/index.html || { echo "  BAD  an unknown defaultTheme was written"; exit 1; }
+          ! grep -q 'data-theme=\|aria-pressed=' public-shapes/index.html || { echo "  BAD  an unknown defaultTheme was written"; exit 1; }
           grep -q 'logo__cursor{animation-duration:0s}' public-shapes/main-*.css || { echo "  BAD  logoCursorAnimate = 0 was ignored"; exit 1; }
           f=public-shapes/posts/2014/09/creating-a-new-theme/index.html
           grep -q ' 1200w"' "$f" && ! grep -q ' 1400w' "$f" || { echo "  BAD  imageMaxWidth = \"1200px\" does not cap srcset at 1200"; exit 1; }
@@ -486,6 +508,9 @@ jobs:
           grep -qF '<meta name="author" content="Ann, Bob"' "$f" || { echo "  BAD  an author table naming two people is not joined"; exit 1; }
           grep -qF '"author":[{"@type":"Person","name":"Ann"},{"@type":"Person","name":"Bob"}]' "$f" \
             || { echo "  BAD  an author table naming two people is not one Person each"; exit 1; }
+          grep -qF '<meta property="og:locale:alternate" content="zh_CN">' "$p/index.html" \
+            && grep -qF '<meta property="og:locale" content="zh_CN">' "$p/zh-cn/index.html" \
+            || { echo "  BAD  og:locale keeps the script subtag of zh-Hans-CN"; exit 1; }
           echo "  a list of authors names each of them, in a list or in a table"
           [ "$(grep -c 'name="google-site-verification" content="token-' "$p/index.html")" = 2 ] || { echo "  BAD  a list of verification tokens is not one tag each"; exit 1; }
           for want in 'size-adjust:105%;' 'ascent-override:92%;' 'ascent-override:0%;' 'descent-override:23.5%;'; do
@@ -533,6 +558,11 @@ jobs:
         run: |
           hugo --themesDir ../.. --gc --minify --config ../exampleSite/config.toml,config.toml \
             --baseURL "https://example.com/subpath/showcase/"
+
+      # The toggle's state before main.js runs, or without it.
+      - name: Check the theme toggle starts pressed under defaultTheme = "dark"
+        working-directory: hello-friend-ai/showcaseSite
+        run: grep -Eq 'class="?theme-toggle[^>]*aria-pressed="?true' public/index.html || { echo "  BAD  the toggle is not pressed"; exit 1; }
 
       - name: Check every internal link and asset in the showcase
         working-directory: hello-friend-ai/showcaseSite
@@ -755,7 +785,13 @@ jobs:
 
       - name: Check no id is used twice on a page, and each link to one reaches it
         working-directory: hello-friend-ai/showcaseSite
-        run: node ../.github/scripts/check-invariants.mjs public unique-ids
+        run: |
+          node ../.github/scripts/check-invariants.mjs public unique-ids
+          # FAQs nested in another shortcode, whose raw HTML needs unsafe.
+          cd ../exampleSite
+          HUGO_MARKUP_GOLDMARK_RENDERER_UNSAFE=true hugo --themesDir ../.. --gc --minify --panicOnWarning \
+            --destination public-faq-nested --contentDir ../.github/fixtures/faq-nested
+          node ../.github/scripts/check-invariants.mjs public-faq-nested unique-ids
 
       # Valid markup either way, so nothing else notices it.
       # relativeURLs: a relative font preload; no home: Person and article:author keep a URL.
@@ -770,6 +806,10 @@ jobs:
             grep -qF 'href=../css/custom.css>' "public-relative/$f" && grep -qF 'src=../js/custom.js>' "public-relative/$f" \
               || { echo "  BAD  $f: customCSS or customJS is not relative"; exit 1; }
           done
+          ! grep -o 'url(/[^)]*)' public-relative/main-*.css \
+            || { echo "  BAD  the stylesheet holds a root-relative url(), which relativeURLs never rewrites"; exit 1; }
+          ! grep -rhoE ' poster="?/[^/][^ >]*' public-relative/posts \
+            || { echo "  BAD  a video poster is root-relative, which relativeURLs never rewrites"; exit 1; }
           echo "  head URLs are relative or complete"
 
       # Hugo rewrites neither a data- attribute nor a JSON body.
@@ -1022,8 +1062,10 @@ jobs:
           # A bracketed file name still gets the alt its front matter writes.
           grep -q 'alt="The lake again, from a file whose name holds brackets"' "$f" \
             || { echo "  BAD  05-lake [copy].jpg lost its front-matter alt"; exit 1; }
-          # Neither 04-field.jpg's name nor the French-only 02-lake.fr.jpg moves a picture.
-          for p in "$f" public/fr/posts/2026/02/une-galerie-*/index.html; do
+          # Neither 04-field.jpg's name nor the French-only 02-lake.fr.jpg moves a picture,
+          # under canonifyURLs and a subpath too.
+          for p in "$f" public/fr/posts/2026/02/une-galerie-*/index.html \
+                   public-search-canon/fr/posts/2026/02/une-galerie-*/index.html; do
             order=$(grep -oE 'href="?[^ >"]*/photos/0[1-5]' "$p" | grep -oE '[0-9]+$' | tr -d '\n')
             [[ "$order" =~ ^(0102030405)+$ ]] || { echo "  BAD  ${p#public/}: gallery order $order"; exit 1; }
           done
@@ -1051,3 +1093,14 @@ jobs:
             --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-inline.toml \
             --baseURL "https://example.com/subpath/showcase/"
           node ../.github/scripts/check-invariants.mjs public-logo-inline logo-inline "Jane Doe & co" mark
+          # Two exports of one logo share an id and a <style>.
+          out=$(HUGO_PARAMS_LOGO_PATH=img/logo-pair-light.svg HUGO_PARAMS_LOGO_PATHDARK=img/logo-pair-dark.svg \
+            hugo --themesDir ../.. --gc --minify --destination public-logo-pair \
+            --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-inline.toml 2>&1) || { echo "$out"; exit 1; }
+          grep -q logo-inline-style <<< "$out" || { echo "  BAD  an inlined <style> did not warn"; exit 1; }
+          grep -qF 'fill="url(#hf-logo-dark-grad)"' public-logo-pair/index.html \
+            || { echo "  BAD  the dark logo does not point at its own ids"; exit 1; }
+          dark=$(grep -o '<svg class="logo__svg logo__img--dark.*' public-logo-pair/index.html | sed 's,</svg>.*,,')
+          ! grep -Eq '#(grad|mark)\b' <<< "$dark" || { echo "  BAD  a quoted reference in the dark logo was missed"; exit 1; }
+          grep -qF 'url(#page-level)' <<< "$dark" || { echo "  BAD  a reference to an id outside the dark logo was prefixed"; exit 1; }
+          node ../.github/scripts/check-invariants.mjs public-logo-pair unique-ids

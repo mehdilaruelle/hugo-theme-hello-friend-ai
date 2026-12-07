@@ -23,7 +23,7 @@
                    hidden one is never fetched. */ -}}
             {{- $variants := slice (dict "src" . "class" "") -}}
             {{- with $logo.pathDark -}}
-              {{- $variants = slice (dict "src" $logo.path "class" " logo__img--light") (dict "src" . "class" " logo__img--dark") -}}
+              {{- $variants = slice (dict "src" $logo.path "class" " logo__img--light") (dict "src" . "class" " logo__img--dark" "ids" "hf-logo-dark-") -}}
             {{- end -}}
             {{- $inline := partialCached "switch.html" $logo.inline $logo.inline -}}
             {{- range $variants -}}
@@ -47,6 +47,23 @@
                 {{- /* Strip what HTML does not allow, and merge our class into
                        the root's own: a second class attribute is ignored. */ -}}
                 {{- $markup := .Content | replaceRE `(?s)<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->` "" | strings.TrimSpace -}}
+                {{- /* Two exports of one logo share ids: the dark one's, and what
+                       points at them, are prefixed. A <style> is page-wide. */ -}}
+                {{- with $variant.ids -}}
+                  {{- $prefix := . -}}
+                  {{- $ids := slice -}}
+                  {{- range findRESubmatch `\sid\s*=\s*["']([^"']+)["']` $markup -}}
+                    {{- $ids = $ids | append (replaceRE `([\\.+*?()|\[\]{}^$])` `\$1` (index . 1)) -}}
+                  {{- end -}}
+                  {{- with $ids -}}
+                    {{- $refs := printf `(\s(?:xlink:)?href\s*=\s*["']#|url\(\s*["']?#)(%s)(["')\s])` (delimit . "|") -}}
+                    {{- $markup = replaceRE $refs (print "${1}" $prefix "${2}${3}") $markup -}}
+                  {{- end -}}
+                  {{- $markup = replaceRE `(\sid\s*=\s*["'])` (print "${1}" $prefix) $markup -}}
+                {{- end -}}
+                {{- if and $logo.pathDark (findRE `<style\b` $markup 1) -}}
+                  {{- warnidf "logo-inline-style" "params.logo.inline: %q holds a <style>, whose rules reach the whole page, the other variant included. Write its styles as attributes." $variant.src -}}
+                {{- end -}}
                 {{- $name := ` aria-hidden="true"` -}}
                 {{- with $alt }}{{ $name = printf ` role="img" aria-label="%s"` (htmlEscape .) }}{{ end -}}
                 {{- with findRE `^<svg\b[^>]*>` $markup 1 -}}
@@ -68,11 +85,11 @@
             {{- end -}}
         {{ else }}
             <span class="logo__mark" aria-hidden="true">{{ with $logo.logoMark }}{{ . }}{{ else }}>{{ end }}</span>
-            {{- /* Where the site starts, for logo.js. Permalink: canonifyURLs
+            {{- /* Where the site starts, for logo.js, if not the logo's link. Permalink: canonifyURLs
                    drops the subpath from RelPermalink. */ -}}
             {{- $cursorPath := partialCached "switch.html" $logo.logoCursorPathname $logo.logoCursorPathname -}}
             <span class="logo__text{{ if $cursorPath }} logo__pathname{{ end }}"
-                  {{- if $cursorPath }} data-base="{{ replaceRE `[^/]*$` "" (urls.Parse .Site.Home.Permalink).EscapedPath }}"{{ end }}>
+                  {{- if and $cursorPath (ne $home .Site.Home.RelPermalink) }} data-base="{{ replaceRE `[^/]*$` "" (urls.Parse .Site.Home.Permalink).EscapedPath }}"{{ end }}>
                 {{ with $logo.logoText }}{{ . }}{{ else }}hello{{ end }}</span>
             <span class="logo__cursor">
             </span>

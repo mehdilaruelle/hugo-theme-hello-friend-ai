@@ -9,7 +9,11 @@
 {{- .Page.Store.Delete "renderString" -}}
 {{- /* RenderString restarts the page's id counters, so the answer's ids and its links to
        them (bare, after the link hook's page URL, percent-encoded in either hex case) are scoped. */ -}}
-{{- $scope := printf "faq%d-" .Ordinal -}}
+{{- /* .Ordinal restarts in each parent shortcode, so a nested FAQ adds its parents'. */ -}}
+{{- $scope := printf "%d-" .Ordinal -}}
+{{- $parent := .Parent -}}
+{{- range seq 8 }}{{ with $parent }}{{ $scope = printf "%d-%s" .Ordinal $scope }}{{ $parent = .Parent }}{{ end }}{{ end -}}
+{{- $scope = printf "faq%s" $scope -}}
 {{- $page := .Page.RelPermalink -}}
 {{- range findRESubmatch `\sid="([^"]+)"` $html -}}
   {{- $id := index . 1 -}}

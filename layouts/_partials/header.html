@@ -31,7 +31,8 @@
                        nothing is worse than no tab stop at all. disabled
                        rather than hidden so the header does not shift when the
                        script enables it. */ -}}
-                <button type="button" class="theme-toggle not-selectable" aria-pressed="false" disabled
+                {{- $theme := partialCached "default-theme.html" . }}
+                <button type="button" class="theme-toggle not-selectable"{{ with $theme }} aria-pressed="{{ eq . "dark" }}"{{ end }} disabled
                         aria-label="{{ partialCached "i18n.html" (dict "key" "toggleTheme" "fallback" "Dark theme") "toggleTheme" "Dark theme" }}">{{ partial "theme-toggle-icon.html" . }}</button>
             {{- end}}
 

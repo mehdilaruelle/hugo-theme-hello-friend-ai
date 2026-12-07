@@ -36,3 +36,7 @@ enableRobotsTXT = true
     # false is no table either: it warns as well.
     publisher = false
     logo      = false
+# The locale docs/config.md gives Chinese: og:locale drops its script subtag.
+[languages.zh-cn]
+  weight = 3
+  locale = "zh-Hans-CN"
