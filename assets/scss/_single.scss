@@ -41,7 +41,9 @@
 
   // grey is #808080 in both themes and fails AA on each, 3.95:1 light and
   // 3.94:1 dark. The secondary colours pass at 5.02 and 7.48.
+  // anywhere, not break-word: the excerpt is a flex item.
   &-excerpt {
+    overflow-wrap: anywhere;
     font-style: italic;
     color: var(--color-secondary);
   }
@@ -193,12 +195,15 @@
 }
 
 #TableOfContents {
+  overflow-wrap: anywhere;
+
   li:not(:has(> a)) {
     list-style: none;
   }
 }
 
 .series {
+  overflow-wrap: anywhere;
   margin: 20px 0;
   padding: 0.6em 1em;
   border-inline-start: 3px solid var(--border-color);
