@@ -214,6 +214,18 @@ jobs:
           test -f "$f" && ! grep -qF 'Last updated' "$f" \
             || { echo "  BAD  the date in another time zone reads as an update"; exit 1; }
           echo "  the date in another time zone is not an update"
+          for f in a-lastmod-before-the-date edited-before-it-was-published; do
+            f=public-seo-shapes/posts/2024/01/$f/index.html
+            test -f "$f" && ! grep -qF 'Last updated' "$f" \
+              || { echo "  BAD  $f: a lastmod before the date or the publication reads as an update"; exit 1; }
+          done
+          grep -qF 'Last updated' public-seo-shapes/posts/2024/02/written-in-2024-edited-since/index.html \
+            || { echo "  BAD  a later lastmod is not shown"; exit 1; }
+          for f in index.xml posts/index.xml; do
+            grep -qF '<lastBuildDate>Mon, 02 Nov 2026 09:00:00 +0000' "public-seo-shapes/$f" \
+              || { echo "  BAD  $f: lastBuildDate is not the newest lastmod"; exit 1; }
+          done
+          echo "  only a later lastmod is an update, and it moves the feeds' lastBuildDate"
           node ../.github/scripts/check-invariants.mjs public-seo-shapes title-plain \
             posts/2026/10/cheap-or-dear/index.html 'Cheap ($$) or dear ($$$$)?'
 
