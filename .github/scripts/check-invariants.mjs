@@ -535,10 +535,11 @@ const checks = {
       if (!rules(all, box).some((b) => declares(b, "overflow-wrap", "break-word"))) bad.push(`${box} does not wrap a long word`);
       if (!rules(all, `${box} table td`).some((b) => table.includes(b))) bad.push(`${box} tables are not styled as a post's`);
     }
-    if (!rules(all, ".post-title").some((b) => declares(b, "overflow-wrap", "anywhere"))) bad.push(".post-title does not wrap a long word");
+    for (const box of [".post-title", ".post-excerpt", "#TableOfContents", ".series"])
+      if (!rules(all, box).some((b) => declares(b, "overflow-wrap", "anywhere"))) bad.push(`${box} does not wrap a long word`);
     if (!rules(all, ".content-center>main").some((b) => declares(b, "max-width", "100%"))) bad.push("the front page column is not capped at the screen");
     if (bad.length) fail("prose can widen the page", bad.join("\n"));
-    ok("intros wrap and set tables as a post does, and titles wrap");
+    ok("intros wrap and set tables as a post does; titles, excerpts, the table of contents and series wrap");
   },
 
   // contentWidth reaches the stylesheet and image sizes; no argument means unset.
