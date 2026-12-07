@@ -1080,3 +1080,14 @@ jobs:
             --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-inline.toml \
             --baseURL "https://example.com/subpath/showcase/"
           node ../.github/scripts/check-invariants.mjs public-logo-inline logo-inline "Jane Doe & co" mark
+          # Two exports of one logo share an id and a <style>.
+          out=$(HUGO_PARAMS_LOGO_PATH=img/logo-pair-light.svg HUGO_PARAMS_LOGO_PATHDARK=img/logo-pair-dark.svg \
+            hugo --themesDir ../.. --gc --minify --destination public-logo-pair \
+            --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-inline.toml 2>&1) || { echo "$out"; exit 1; }
+          grep -q logo-inline-style <<< "$out" || { echo "  BAD  an inlined <style> did not warn"; exit 1; }
+          grep -qF 'fill="url(#hf-logo-dark-grad)"' public-logo-pair/index.html \
+            || { echo "  BAD  the dark logo does not point at its own ids"; exit 1; }
+          dark=$(grep -o '<svg class="logo__svg logo__img--dark.*' public-logo-pair/index.html | sed 's,</svg>.*,,')
+          ! grep -Eq '#(grad|mark)\b' <<< "$dark" || { echo "  BAD  a quoted reference in the dark logo was missed"; exit 1; }
+          grep -qF 'url(#page-level)' <<< "$dark" || { echo "  BAD  a reference to an id outside the dark logo was prefixed"; exit 1; }
+          node ../.github/scripts/check-invariants.mjs public-logo-pair unique-ids
