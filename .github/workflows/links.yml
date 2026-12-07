@@ -500,6 +500,9 @@ jobs:
           grep -qF '<meta name="author" content="Ann, Bob"' "$f" || { echo "  BAD  an author table naming two people is not joined"; exit 1; }
           grep -qF '"author":[{"@type":"Person","name":"Ann"},{"@type":"Person","name":"Bob"}]' "$f" \
             || { echo "  BAD  an author table naming two people is not one Person each"; exit 1; }
+          grep -qF '<meta property="og:locale:alternate" content="zh_CN">' "$p/index.html" \
+            && grep -qF '<meta property="og:locale" content="zh_CN">' "$p/zh-cn/index.html" \
+            || { echo "  BAD  og:locale keeps the script subtag of zh-Hans-CN"; exit 1; }
           echo "  a list of authors names each of them, in a list or in a table"
           [ "$(grep -c 'name="google-site-verification" content="token-' "$p/index.html")" = 2 ] || { echo "  BAD  a list of verification tokens is not one tag each"; exit 1; }
           for want in 'size-adjust:105%;' 'ascent-override:92%;' 'ascent-override:0%;' 'descent-override:23.5%;'; do

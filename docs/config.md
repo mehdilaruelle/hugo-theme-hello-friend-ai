@@ -188,6 +188,8 @@ is one Hugo knows, such as `zh-Hans-CN` or `zh-Hant-TW` (`zh-CN` is not):
   locale = "zh-Hans-CN"
 ```
 
+`og:locale` drops the script subtag, as Open Graph wants: `zh_CN`.
+
 For a date in each language's own order, set `dateformShort` per language for
 zh, ja, ko and ar:
 
