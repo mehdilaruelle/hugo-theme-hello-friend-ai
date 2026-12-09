@@ -11,12 +11,10 @@
   (dict "file" "safari-pinned-tab.svg" "rel" "mask-icon" "color" $favicon.mask)
   (dict "file" "favicon.ico" "rel" "shortcut icon")
 -}}
+{{- $present := partialCached "inline/favicon-files" (dict "dirs" $dirs "icons" $icons) $dirs -}}
 {{- $icon := false -}}
 {{- range $icons }}
-{{- $file := .file -}}
-{{- $found := false -}}
-{{- range $dirs }}{{ if fileExists (path.Join . $file) }}{{ $found = true }}{{ end }}{{ end -}}
-{{- if $found }}
+{{- if in $present .file }}
     <link rel="{{ .rel }}"{{ with .type }} type="{{ . }}"{{ end }}{{ with .sizes }} sizes="{{ . }}"{{ end }} href="{{ .file | relURL }}"{{ with .color }} color="{{ . }}"{{ end }}>
 {{- if in (slice "icon" "shortcut icon") .rel }}{{ $icon = true }}{{ end -}}
 {{- end }}
@@ -29,3 +27,12 @@
 {{- with $favicon.msapplication }}
     <meta name="msapplication-TileColor" content="{{ . }}">
 {{- end }}
+{{/* The files present, cached: fileExists stats the disk on every call. */ -}}
+{{ define "partials/inline/favicon-files" -}}
+  {{- $present := slice -}}
+  {{- range .icons -}}
+    {{- $file := .file -}}
+    {{- range $.dirs }}{{ if fileExists (path.Join . $file) }}{{ $present = $present | append $file }}{{ break }}{{ end }}{{ end -}}
+  {{- end -}}
+  {{- return $present -}}
+{{- end -}}

@@ -44,40 +44,7 @@
                 {{- end -}}
               {{- end -}}
               {{- with $svg -}}
-                {{- /* Strip what HTML does not allow, and merge our class into
-                       the root's own: a second class attribute is ignored. */ -}}
-                {{- $markup := .Content | replaceRE `(?s)<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->` "" | strings.TrimSpace -}}
-                {{- /* Two exports of one logo share ids: the dark one's, and what
-                       points at them, are prefixed. A <style> is page-wide. */ -}}
-                {{- with $variant.ids -}}
-                  {{- $prefix := . -}}
-                  {{- $ids := slice -}}
-                  {{- range findRESubmatch `\sid\s*=\s*["']([^"']+)["']` $markup -}}
-                    {{- $ids = $ids | append (replaceRE `([\\.+*?()|\[\]{}^$])` `\$1` (index . 1)) -}}
-                  {{- end -}}
-                  {{- with $ids -}}
-                    {{- $refs := printf `(\s(?:xlink:)?href\s*=\s*["']#|url\(\s*["']?#)(%s)(["')\s])` (delimit . "|") -}}
-                    {{- $markup = replaceRE $refs (print "${1}" $prefix "${2}${3}") $markup -}}
-                  {{- end -}}
-                  {{- $markup = replaceRE `(\sid\s*=\s*["'])` (print "${1}" $prefix) $markup -}}
-                {{- end -}}
-                {{- if and $logo.pathDark (findRE `<style\b` $markup 1) -}}
-                  {{- warnidf "logo-inline-style" "params.logo.inline: %q holds a <style>, whose rules reach the whole page, the other variant included. Write its styles as attributes." $variant.src -}}
-                {{- end -}}
-                {{- $name := ` aria-hidden="true"` -}}
-                {{- with $alt }}{{ $name = printf ` role="img" aria-label="%s"` (htmlEscape .) }}{{ end -}}
-                {{- with findRE `^<svg\b[^>]*>` $markup 1 -}}
-                  {{- $root := index . 0 -}}
-                  {{- $classAttr := `\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')` -}}
-                  {{- $own := "" -}}
-                  {{- with findRESubmatch $classAttr $root 1 -}}
-                    {{- $own = printf "%s%s" (index . 0 1) (index . 0 2) | strings.TrimSpace -}}
-                  {{- end -}}
-                  {{- $tag := replaceRE $classAttr "" $root 1 -}}
-                  {{- $tag = replaceRE `^<svg\b` (printf `<svg class="logo__svg%s%s"%s` $variant.class (cond (ne $own "") (printf " %s" $own) "") $name) $tag 1 -}}
-                  {{- $markup = replace $markup $root $tag 1 -}}
-                {{- end -}}
-                {{- $markup | safeHTML -}}
+                {{- partialCached "inline/logo-svg" (dict "svg" . "variant" $variant "alt" $alt "dark" $logo.pathDark) $variant.src $variant.class $variant.ids $alt $logo.pathDark -}}
               {{- else -}}
                 <img src="{{ partialCached "abs-url.html" $src (printf "%v" $src) | safeURL }}" alt="{{ $alt }}" class="logo__img{{ .class }}"
                   {{- if $logo.pathDark }} loading="lazy"{{ end }} />
@@ -96,3 +63,42 @@
         {{ end }}
     </div>
 </a>
+{{/* Cached by its inputs: .Content reads the file again on every call. */ -}}
+{{ define "partials/inline/logo-svg" -}}
+  {{- $variant := .variant -}}
+  {{- $alt := .alt -}}
+  {{- /* Strip what HTML does not allow, and merge our class into
+         the root's own: a second class attribute is ignored. */ -}}
+  {{- $markup := .svg.Content | replaceRE `(?s)<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->` "" | strings.TrimSpace -}}
+  {{- /* Two exports of one logo share ids: the dark one's, and what
+         points at them, are prefixed. A <style> is page-wide. */ -}}
+  {{- with $variant.ids -}}
+    {{- $prefix := . -}}
+    {{- $ids := slice -}}
+    {{- range findRESubmatch `\sid\s*=\s*["']([^"']+)["']` $markup -}}
+      {{- $ids = $ids | append (replaceRE `([\\.+*?()|\[\]{}^$])` `\$1` (index . 1)) -}}
+    {{- end -}}
+    {{- with $ids -}}
+      {{- $refs := printf `(\s(?:xlink:)?href\s*=\s*["']#|url\(\s*["']?#)(%s)(["')\s])` (delimit . "|") -}}
+      {{- $markup = replaceRE $refs (print "${1}" $prefix "${2}${3}") $markup -}}
+    {{- end -}}
+    {{- $markup = replaceRE `(\sid\s*=\s*["'])` (print "${1}" $prefix) $markup -}}
+  {{- end -}}
+  {{- if and $.dark (findRE `<style\b` $markup 1) -}}
+    {{- warnidf "logo-inline-style" "params.logo.inline: %q holds a <style>, whose rules reach the whole page, the other variant included. Write its styles as attributes." $variant.src -}}
+  {{- end -}}
+  {{- $name := ` aria-hidden="true"` -}}
+  {{- with $alt }}{{ $name = printf ` role="img" aria-label="%s"` (htmlEscape .) }}{{ end -}}
+  {{- with findRE `^<svg\b[^>]*>` $markup 1 -}}
+    {{- $root := index . 0 -}}
+    {{- $classAttr := `\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')` -}}
+    {{- $own := "" -}}
+    {{- with findRESubmatch $classAttr $root 1 -}}
+      {{- $own = printf "%s%s" (index . 0 1) (index . 0 2) | strings.TrimSpace -}}
+    {{- end -}}
+    {{- $tag := replaceRE $classAttr "" $root 1 -}}
+    {{- $tag = replaceRE `^<svg\b` (printf `<svg class="logo__svg%s%s"%s` $variant.class (cond (ne $own "") (printf " %s" $own) "") $name) $tag 1 -}}
+    {{- $markup = replace $markup $root $tag 1 -}}
+  {{- end -}}
+  {{- $markup | safeHTML -}}
+{{- end -}}
