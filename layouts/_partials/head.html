@@ -121,8 +121,8 @@
 
 
 {{- /* From the site's root: as written, it resolves against each page. */ -}}
-{{ range $val := slice | append ($.Site.Params.customCSS | default slice) }}
-    {{- with $val }}
+{{ range partial "as-list.html" ($.Site.Params.customCSS | default slice) }}
+    {{- with . }}
         <link rel="stylesheet" type="text/css" href="{{ partialCached "root-url.html" . (printf "%v" .) | safeURL }}">
     {{- end }}
 {{ end }}
