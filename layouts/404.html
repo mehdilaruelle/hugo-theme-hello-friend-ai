@@ -14,12 +14,13 @@
                     {{ partial "icon.html" (dict "name" "home") }}
                     {{- partialCached "i18n.html" (dict "key" "home" "fallback" "Home") "home" "Home" -}}
                     </a>
-                    {{- with partialCached "main-section.html" . }}
+                    {{- /* Only a section with a page of its own. */ -}}
+                    {{- with partialCached "main-section.html" . }}{{ range partial "listable.html" (slice .) }}
                     <a href="{{ .Permalink }}">
                     {{ partial "icon.html" (dict "name" "archive") }}
                     {{- partialCached "i18n.html" (dict "key" "archives" "fallback" "Archives") "archives" "Archives" -}}
                     </a>
-                    {{- end }}
+                    {{- end }}{{ end }}
                 </p>
             </div>
         </div>
