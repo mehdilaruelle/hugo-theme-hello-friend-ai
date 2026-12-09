@@ -6,8 +6,10 @@
 {{- $pages = partial "listable.html" $pages -}}
 {{- /* A term with nothing left to list and no page of its own is left out. */ -}}
 {{- if eq $.Kind "taxonomy" -}}
-  {{- $kept := first 0 $pages -}}
-  {{- range $pages }}{{ if or .File (partial "list-pages.html" .) }}{{ $kept = $kept | append . }}{{ end }}{{ end -}}
-  {{- $pages = $kept -}}
+  {{- /* A term's unsorted pages tell whether it is empty. complement keeps the
+         order; append would copy the whole list for each term kept. */ -}}
+  {{- $drop := slice -}}
+  {{- range $pages }}{{ if not (or .File (partial "listable.html" (.Data.Pages | default .Pages))) }}{{ $drop = $drop | append . }}{{ end }}{{ end -}}
+  {{- with $drop }}{{ $pages = complement . $pages }}{{ end -}}
 {{- end -}}
 {{- return $pages -}}

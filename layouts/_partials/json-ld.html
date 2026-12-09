@@ -7,6 +7,7 @@
 */ -}}
 
 {{- $author := partial "author.html" . -}}
+{{- $pager := (partial "canonical.html" .).pager -}}
 
 {{- /* Site-level: $person is the site owner, whatever the page's author. */ -}}
 {{- $siteAuthor := (partialCached "site-author.html" .).name -}}
@@ -52,7 +53,7 @@
   {{- with $author -}}
     {{- $data = merge $data (dict "author" $authorNode) -}}
   {{- end -}}
-{{- else if and (eq .Params.schema "ProfilePage") (or .IsPage (eq (partial "canonical.html" .).pager 1)) -}}
+{{- else if and (eq .Params.schema "ProfilePage") (or .IsPage (eq $pager 1)) -}}
   {{- /* An about page is not an article, so this is tested before the date
          and the list kinds: asking for a ProfilePage is explicit, a date or
          pages under it a guess. First pager only, as for a list. mainEntity
@@ -80,7 +81,7 @@
          CollectionPage is. Only the first pager is described: page two is the
          same collection seen further down, and describing each as its own would
          claim several where there is one. */ -}}
-  {{- $first := eq (partial "canonical.html" .).pager 1 -}}
+  {{- $first := eq $pager 1 -}}
   {{- if $first -}}
     {{- $data = dict
       "@context" "https://schema.org"
@@ -203,4 +204,4 @@
 
 {{- partial "json-ld/breadcrumb.html" . -}}
 {{- /* As list.html: the FAQ is on the first pager only. */ -}}
-{{- if eq (partial "canonical.html" .).pager 1 }}{{ partial "json-ld/faq.html" . }}{{ end -}}
+{{- if eq $pager 1 }}{{ partial "json-ld/faq.html" . }}{{ end -}}

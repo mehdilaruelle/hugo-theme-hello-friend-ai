@@ -5,12 +5,22 @@ The sentence a meta tag publishes: the page's own, the site's when it has
   
   The fallback and the suffix belong here rather than in description.html, which
   json-ld.html asks and must see neither.
+
+  Takes the page, or (dict "page" . "pager" n) from a caller that already asked
+  canonical.html.
 */ -}}
-{{- $description := partial "description.html" . -}}
-{{- if not $description -}}
-  {{- $description = partialCached "site-description.html" . -}}
+{{- $page := . -}}
+{{- $pager := 0 -}}
+{{- if reflect.IsMap . -}}
+  {{- $page = .page -}}
+  {{- $pager = .pager -}}
+{{- else -}}
+  {{- $pager = (partial "canonical.html" .).pager -}}
 {{- end -}}
-{{- $pager := (partial "canonical.html" .).pager -}}
+{{- $description := partial "description.html" $page -}}
+{{- if not $description -}}
+  {{- $description = partialCached "site-description.html" $page -}}
+{{- end -}}
 {{- $out := partial "pager-suffix.html" (dict "text" $description "pager" $pager) -}}
 {{- /* The suffix is appended after description.html has truncated to 160, so a
        pager shipped a longer tag than any other page. Cut the sentence to make
