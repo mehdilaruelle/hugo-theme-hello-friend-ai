@@ -1,6 +1,6 @@
 {{- /* By date, as the lists: NextInSection puts weight before date. Pages.Next
        steps toward the front, the newer side of a newest-first list. */ -}}
-{{- $pages := partial "listable.html" .CurrentSection.RegularPages.ByDate.Reverse -}}
+{{- $pages := partialCached "inline/section-by-date" .CurrentSection .CurrentSection.Path -}}
 {{- $newer := $pages.Next . | default "" -}}
 {{- $older := $pages.Prev . | default "" -}}
 {{ if and (not (partialCached "switch.html" $.Site.Params.DisableReadOtherPosts $.Site.Params.DisableReadOtherPosts)) (or $newer $older) }}
@@ -33,3 +33,7 @@
         </div>
     </div>
 {{ end }}
+{{- /* Cached by section: the list is the same for every post in it. */ -}}
+{{ define "partials/inline/section-by-date" -}}
+  {{- return partial "listable.html" .RegularPages.ByDate.Reverse -}}
+{{- end -}}

@@ -21,7 +21,7 @@ The posts a reader is most likely to want next. Takes the page.
   {{- if le $limit 0 }}{{ $limit = 5 }}{{ end -}}
 
   {{- $pages := slice -}}
-  {{- range (where site.RegularPages "Section" .Section).Related . -}}
+  {{- range (partialCached "inline/section-pages" .Section .Section).Related . -}}
     {{- if ge (len $pages) $limit }}{{ break }}{{ end -}}
     {{- if not (partial "noindex.html" .) }}{{ $pages = $pages | append . }}{{ end -}}
   {{- end -}}
@@ -37,4 +37,8 @@ The posts a reader is most likely to want next. Takes the page.
     </ul>
   </aside>
   {{- end }}
+{{- end -}}
+{{- /* Cached by section: the list is the same for every post in it. */ -}}
+{{ define "partials/inline/section-pages" -}}
+  {{- return where site.RegularPages "Section" . -}}
 {{- end -}}
