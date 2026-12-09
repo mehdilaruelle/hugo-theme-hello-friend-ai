@@ -32,7 +32,7 @@
 	<meta property="og:title" content="{{ partial "pager-suffix.html" (dict "text" . "pager" $canonical.pager) }}">
 {{- end }}
 
-{{- with partial "description-meta.html" . }}
+{{- with partial "description-meta.html" (dict "page" . "pager" $canonical.pager) }}
 	<meta property="og:description" content="{{ . }}">
 {{- end }}
 

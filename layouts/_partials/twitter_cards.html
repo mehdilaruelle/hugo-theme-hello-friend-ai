@@ -22,7 +22,7 @@
 {{- with $title }}
 <meta name="twitter:title" content="{{ partial "pager-suffix.html" (dict "text" . "pager" $canonical.pager) }}">
 {{- end }}
-{{- $description := partial "description-meta.html" . -}}
+{{- $description := partial "description-meta.html" (dict "page" . "pager" $canonical.pager) -}}
 {{- with $description }}
 <meta name="twitter:description" content="{{ . }}">
 {{- end }}
