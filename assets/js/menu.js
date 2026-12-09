@@ -115,6 +115,24 @@
     dropdown.addEventListener("focusin", (e) => dropdown.contains(e.relatedTarget) || show());
   });
 
+  // On a touch screen wider than a phone, a first tap on a parent link opens its panel.
+  document.querySelectorAll(".submenu a.dropbtn").forEach((link) => {
+    const panel = link.parentNode.querySelector(".dropdown-content");
+    let closed = false;
+    link.addEventListener("pointerdown", (event) => {
+      closed = event.pointerType === "touch" && getComputedStyle(panel).display === "none";
+    });
+    // A scroll that starts on the link ends with no click.
+    link.addEventListener("pointercancel", () => (closed = false));
+    link.addEventListener("click", (event) => {
+      if (!closed) return;
+      closed = false;
+      event.preventDefault();
+      link.parentNode.classList.remove("dropdown--dismissed");
+      link.focus();
+    });
+  });
+
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || isMobile()) return;
     document.querySelectorAll(".submenu .dropdown:hover, .submenu .dropdown:focus-within").forEach((dropdown) => {
