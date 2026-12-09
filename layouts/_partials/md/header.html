@@ -5,7 +5,7 @@
 {{ with .desc }}
 > {{ partial "md/inline.html" (dict "text" (partial "md/plain.html" (dict "text" .)) "as" "quote") | safeHTML }}
 {{ end }}
-{{- $note := "" }}{{ if .note }}{{ with site.Params.llmsNote }}{{ $note = partial "flatten.html" . }}{{ end }}{{ end }}
+{{- $note := "" }}{{ if .note }}{{ with partial "string-param.html" (dict "value" site.Params.llmsNote "name" "llmsNote") }}{{ $note = partial "flatten.html" . }}{{ end }}{{ end }}
 {{- $body := partial "md/body.html" .page }}
 {{- $parts := slice $body $note }}
 {{- if .llms }}{{ $parts = slice $note .after (partial "md/no-headings.html" $body) }}{{ end }}

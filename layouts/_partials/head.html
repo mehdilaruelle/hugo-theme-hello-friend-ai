@@ -167,8 +167,9 @@
     {{ partial "google_analytics.html" . }}
 {{- end }}
 
-{{- if $.Site.Params.plausibleDataDomain }}
-    <script defer data-domain="{{ .Site.Params.plausibleDataDomain }}" src="{{ .Site.Params.plausibleScriptSource | default "https://plausible.io/js/script.js" }}"></script>
+{{- with $.Site.Params.plausibleDataDomain }}
+    {{- /* Plausible reads several domains comma-separated. */}}
+    <script defer data-domain="{{ delimit (partial "as-list.html" .) "," }}" src="{{ site.Params.plausibleScriptSource | default "https://plausible.io/js/script.js" }}"></script>
 {{- end}}
 
 

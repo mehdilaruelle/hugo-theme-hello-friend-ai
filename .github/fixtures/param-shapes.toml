@@ -2,7 +2,9 @@
 [params]
   ogImage      = ["a.png"]
   defaultTheme = "sepia"
-  plausibleDataDomain = "example.org"   # without its script: src="" before
+  plausibleDataDomain = ["example.org", "example.net"]   # without its script: src="" before
+  subtitle     = { en = "English subtitle" }   # a per-language table, at the root
+  llmsNote     = { en = "A note" }
   verification = "abc"
   imageMaxWidth = "1200px"   # a CSS length, as the other widths are written
   description  = ["first", "second"]
@@ -17,9 +19,11 @@
   [params.logo]
     logoCursorColor = "#67a2c9}body{display:none"
     logoCursorAnimate = 0   # a number: with read it as unset
+    logoText = { en = "$ cd /home/" }
   [params.portrait]
     maxWidth = "120 px"
     path     = ["/img/a.png"]
+    alt      = { en = "Jane" }   # read once path is a string, as in the second build below
   [params.fontFallback]
     local = "Arial"   # one name, not a list
   [params.ai]
