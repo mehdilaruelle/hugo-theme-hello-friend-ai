@@ -803,10 +803,10 @@ jobs:
         run: |
           node ../.github/scripts/check-invariants.mjs public unique-ids
           # FAQs nested in another shortcode, whose raw HTML needs unsafe. The link
-          # hook puts the page URL before a #, escaped with lowercase hex.
+          # hook puts the page URL before a #, its hex escapes lowercased.
           cd ../exampleSite
           HUGO_MARKUP_GOLDMARK_RENDERER_UNSAFE=true HUGO_MARKUP_GOLDMARK_RENDERHOOKS_LINK_USEEMBEDDED=always \
-            hugo --themesDir ../.. --gc --minify --panicOnWarning --baseURL "https://example.com/50%25off/caf%C3%A9/" \
+            hugo --themesDir ../.. --gc --minify --panicOnWarning --baseURL "https://example.com/50%25off/Caf%C3%A9/" \
             --destination public-faq-nested --contentDir ../.github/fixtures/faq-nested
           node ../.github/scripts/check-invariants.mjs public-faq-nested unique-ids
 

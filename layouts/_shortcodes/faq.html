@@ -15,9 +15,10 @@
 {{- range seq 8 }}{{ with $parent }}{{ $scope = printf "%d-%s" .Ordinal $scope }}{{ $parent = .Parent }}{{ end }}{{ end -}}
 {{- $scope = printf "faq%s" $scope -}}
 {{- /* RelPermalink is decoded; the link hook writes it escaped, in either hex case. */ -}}
-{{- $rel := .Page.RelPermalink -}}
-{{- $page := (urls.Parse (replace $rel "%" "%25")).EscapedPath -}}
-{{- $pages := uniq (slice "" $page (cond (eq $rel (lower $rel)) (lower $page) $page)) -}}
+{{- $page := (urls.Parse (replace .Page.RelPermalink "%" "%25")).EscapedPath -}}
+{{- $low := $page -}}
+{{- range findRE `%[0-9A-F]{2}` $page }}{{ $low = replace $low . (lower .) }}{{ end -}}
+{{- $pages := uniq (slice "" $page $low) -}}
 {{- range findRESubmatch `\sid="([^"]+)"` $html -}}
   {{- $id := index . 1 -}}
   {{- $enc := urls.PathEscape $id -}}
