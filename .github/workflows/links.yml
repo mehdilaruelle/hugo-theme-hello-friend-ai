@@ -51,7 +51,7 @@ jobs:
       # served from one.
       - name: Build under a subpath
         working-directory: hello-friend-ai/exampleSite
-        run: hugo --themesDir ../.. --gc --minify --baseURL "https://example.com/subpath/"
+        run: hugo --themesDir ../.. --minify --baseURL "https://example.com/subpath/"
 
       - name: Check every internal link and asset
         working-directory: hello-friend-ai/exampleSite
@@ -95,7 +95,7 @@ jobs:
       - name: Check the commit line survives enableGitInfo with no gitUrl
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-git \
+          hugo --themesDir ../.. --destination public-git \
             --config config.toml,../.github/fixtures/git-info-no-url.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-links.mjs public-git https://example.com/subpath/
@@ -105,7 +105,7 @@ jobs:
       - name: Check a non-main menu alone renders no navigation
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-menu \
+          hugo --themesDir ../.. --destination public-menu \
             --config config.toml,../.github/fixtures/menu-footer-only.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-links.mjs public-menu https://example.com/subpath/
@@ -114,7 +114,7 @@ jobs:
       - name: Check a leading-slash menu url under a subpath, in every language (demo)
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --minify --destination public-menu-slash \
+          hugo --themesDir ../.. --minify --destination public-menu-slash \
             --config config.toml,../.github/fixtures/menu-leading-slash-subdir.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-links.mjs public-menu-slash https://example.com/subpath/
@@ -122,7 +122,7 @@ jobs:
       - name: Check the menu marks the current page and the entry holding it
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --minify --destination public-menu-current \
+          hugo --themesDir ../.. --minify --destination public-menu-current \
             --config config.toml,../.github/fixtures/menu-current.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-links.mjs public-menu-current https://example.com/subpath/
@@ -134,7 +134,7 @@ jobs:
           # uglyURLs: a list page is tags/index.html, its menu url /tags/.
           # The logo: no /index.html/ link, and "#top" stays as given.
           HUGO_UGLYURLS=true HUGO_PARAMS_LOGO_LOGOHOMELINK="#top" \
-            hugo --themesDir ../.. --gc --minify --destination public-menu-ugly \
+            hugo --themesDir ../.. --minify --destination public-menu-ugly \
             --config config.toml,../.github/fixtures/menu-current.toml \
             --baseURL "https://example.com/subpath/"
           ugly() { node ../.github/scripts/check-invariants.mjs public-menu-ugly menu-current "$@"; }
@@ -149,7 +149,7 @@ jobs:
           # More has several entries, unlike the demos' submenus.
           node ../.github/scripts/check-invariants.mjs public-menu-current submenu-panel
           # A host-less baseURL: mailto: and tel: have no host either.
-          hugo --themesDir ../.. --gc --minify --destination public-menu-root \
+          hugo --themesDir ../.. --minify --destination public-menu-root \
             --config config.toml,../.github/fixtures/menu-current.toml --baseURL /
           node ../.github/scripts/check-invariants.mjs public-menu-root menu-current index.html Home=page
 
@@ -157,7 +157,7 @@ jobs:
       - name: Check posts are paged and linked newest first
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-pagers \
+          hugo --themesDir ../.. --destination public-pagers \
             --config config.toml,../.github/fixtures/pager-size-three.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-invariants.mjs public-pagers date-order posts /subpath/
@@ -165,7 +165,7 @@ jobs:
             node ../.github/scripts/check-invariants.mjs public-pagers taxonomy-pager "$pager" "Previous page" "Next page"
           done
           # canonifyURLs: pager canonicals and prev/next keep the subpath.
-          HUGO_CANONIFYURLS=true hugo --themesDir ../.. --gc --destination public-pagers-canon \
+          HUGO_CANONIFYURLS=true hugo --themesDir ../.. --destination public-pagers-canon \
             --config config.toml,../.github/fixtures/pager-size-three.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-links.mjs public-pagers-canon https://example.com/subpath/
@@ -174,7 +174,7 @@ jobs:
       - name: Check the SEO invariants on the shapes the demos lack
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --minify --destination public-seo-shapes \
+          hugo --themesDir ../.. --minify --destination public-seo-shapes \
             --contentDir ../.github/fixtures/seo-shapes \
             --config config.toml,../.github/fixtures/seo-shapes.toml
           node ../.github/scripts/check-seo.mjs public-seo-shapes
@@ -196,7 +196,7 @@ jobs:
             || { echo "  BAD  a linkTitle's Markdown reached the breadcrumb"; exit 1; }
           echo "  the site title, a tag and the breadcrumb read as text"
           # The home's own description is text: <T> is not a tag.
-          hugo --themesDir ../.. --gc --minify --destination public-seo-home \
+          hugo --themesDir ../.. --minify --destination public-seo-home \
             --contentDir ../.github/fixtures/seo-home \
             --config config.toml,../.github/fixtures/seo-shapes.toml
           grep -qF '"description":"Notes on List\u003cString\u003e, Option\u003cT\u003e and the \u003cdialog\u003e element"' \
@@ -232,7 +232,7 @@ jobs:
       - name: Check a url naming a file warns when the md copy would replace it, and llms.txt keeps no heading
         working-directory: hello-friend-ai/exampleSite
         run: |
-          out=$(hugo --themesDir ../.. --gc --destination public-md-url \
+          out=$(hugo --themesDir ../.. --destination public-md-url \
             --contentDir ../.github/fixtures/md-url-file \
             --config config.toml,../.github/fixtures/md-url-file.toml 2>&1) || { echo "$out"; exit 1; }
           grep -q 'url "/legacy/page.html" names a file' <<< "$out" || { echo "$out"; echo "  BAD  no md-url-names-a-file warning"; exit 1; }
@@ -266,7 +266,7 @@ jobs:
       - name: Check pictures written in Markdown are resized and measured
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-markdown-images \
+          hugo --themesDir ../.. --minify --panicOnWarning --destination public-markdown-images \
             --contentDir ../.github/fixtures/markdown-images \
             --config config.toml,../.github/fixtures/markdown-images.toml \
             --baseURL "https://example.com/subpath/"
@@ -278,7 +278,7 @@ jobs:
             || { echo "  BAD  an SVG first in images hides the picture after it"; exit 1; }
           # A % portrait width reaches sizes as vw; imageSizes still sizes a cover.
           HUGO_PARAMS_PORTRAIT_PATH="img/an example.png" HUGO_PARAMS_PORTRAIT_MAXWIDTH="50%" HUGO_PARAMS_IMAGESIZES="99vw" \
-            hugo --themesDir ../.. --gc --minify --destination public-portrait \
+            hugo --themesDir ../.. --minify --destination public-portrait \
             --contentDir ../.github/fixtures/markdown-images \
             --config config.toml,../.github/fixtures/markdown-images.toml
           grep -q 'class="circle portrait"' public-portrait/index.html && grep -q 'sizes=50vw' public-portrait/index.html \
@@ -286,7 +286,7 @@ jobs:
           # In a CSS function too: every % as vw, and no var() in any case.
           for pair in 'clamp(80px, 20%, 160px)|sizes="clamp(80px, 20vw, 160px)"' 'VAR(--x)|sizes="(max-width: 800px) 100vw, 800px"'; do
             HUGO_PARAMS_PORTRAIT_PATH="img/an example.png" HUGO_PARAMS_PORTRAIT_MAXWIDTH="${pair%%|*}" \
-              hugo --themesDir ../.. --gc --minify --destination public-portrait-fn \
+              hugo --themesDir ../.. --minify --destination public-portrait-fn \
               --contentDir ../.github/fixtures/markdown-images \
               --config config.toml,../.github/fixtures/markdown-images.toml > /dev/null
             grep -o '<img[^>]*circle portrait[^>]*>' public-portrait-fn/index.html | grep -qF "${pair#*|}" \
@@ -307,7 +307,7 @@ jobs:
         working-directory: hello-friend-ai/exampleSite
         run: |
           # No main menu: its pages are not in this content.
-          hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-series \
+          hugo --themesDir ../.. --minify --panicOnWarning --destination public-series \
             --contentDir ../.github/fixtures/series --baseURL "https://example.com/subpath/" \
             --config config.toml,../.github/fixtures/menu-footer-only.toml
           node ../.github/scripts/check-links.mjs public-series https://example.com/subpath/
@@ -334,11 +334,11 @@ jobs:
           grep -q '<meta name=robots content="noindex' $p/drafts/index.html && ! grep -q '/drafts/<' $p/sitemap.xml \
             || { echo "  BAD  a section with nothing to list is indexable, or in the sitemap"; exit 1; }
           # A main section with no page of its own: no Archives button on the 404 page.
-          hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-section-unrendered \
+          hugo --themesDir ../.. --minify --panicOnWarning --destination public-section-unrendered \
             --contentDir ../.github/fixtures/main-section-unrendered --baseURL "https://example.com/subpath/"
           ! grep -qE '<a href>|Archives' public-section-unrendered/404.html \
             || { echo "  BAD  the 404 page links a main section that has no page"; exit 1; }
-          hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-series-off \
+          hugo --themesDir ../.. --minify --panicOnWarning --destination public-series-off \
             --contentDir ../.github/fixtures/series --baseURL "https://example.com/subpath/" \
             --config config.toml,../.github/fixtures/series-off.toml
           node ../.github/scripts/check-invariants.mjs public-series-off series posts/2026/10/halfway/index.html
@@ -347,7 +347,7 @@ jobs:
       - name: Check robots.txt with the documented crawlers override
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-ai \
+          hugo --themesDir ../.. --destination public-ai \
             --config config.toml,../.github/fixtures/ai-custom-crawlers.toml
           node ../.github/scripts/check-robots.mjs .. public-ai --custom-groups
 
@@ -356,7 +356,7 @@ jobs:
       - name: Check robots.txt honours a quoted AI policy
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-ai-quoted \
+          hugo --themesDir ../.. --destination public-ai-quoted \
             --config config.toml,../.github/fixtures/ai-quoted.toml
           node ../.github/scripts/check-robots.mjs .. public-ai-quoted
           want='Content-Signal: search=no, ai-input=no, ai-train=no'
@@ -380,9 +380,9 @@ jobs:
       - name: Check the logo cursor ships no style attribute
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-cursor
+          hugo --themesDir ../.. --destination public-cursor
           node ../.github/scripts/check-invariants.mjs public-cursor cursor-default
-          hugo --themesDir ../.. --gc --destination public-cursor-set \
+          hugo --themesDir ../.. --destination public-cursor-set \
             --config config.toml,../.github/fixtures/logo-cursor.toml
           node ../.github/scripts/check-invariants.mjs public-cursor-set cursor-default
           node ../.github/scripts/check-invariants.mjs public-cursor-set cursor-styled \
@@ -396,7 +396,7 @@ jobs:
         run: |
           # A non-ASCII base: the theme links /caf%c3%a9/, URL() gives /caf%C3%A9/.
           HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true HUGO_PARAMS_LOGO_LOGOHOMELINK="50%off/" \
-            hugo --themesDir ../.. --gc --minify --destination public-logo-path --baseURL "https://example.com/café/"
+            hugo --themesDir ../.. --minify --destination public-logo-path --baseURL "https://example.com/café/"
           node ../.github/scripts/check-invariants.mjs public-logo-path logo-path index.html \
             "https://example.com/caf%c3%a9/" "https://example.com/caf%C3%A9/" \
             "https://example.com/caf%c3%a9/posts/=posts" "https://example.com/caf%C3%A9/posts/x/=posts"
@@ -404,18 +404,18 @@ jobs:
             || { echo "  BAD  logoHomeLink = \"50%off/\" does not link /caf%C3%A9/50%25off/"; exit 1; }
           # An escaped % in the base stays escaped, as the browser keeps it.
           HUGO_PARAMS_LOGO_LOGOHOMELINK="" HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
-            hugo --themesDir ../.. --gc --minify --destination public-logo-pct --baseURL "https://example.com/50%25off/"
+            hugo --themesDir ../.. --minify --destination public-logo-pct --baseURL "https://example.com/50%25off/"
           node ../.github/scripts/check-invariants.mjs public-logo-pct logo-path index.html \
             "https://example.com/50%25off/" "https://example.com/50%25off/posts/=posts" \
             "https://example.com/50%25off/about.html=about"
           # canonifyURLs drops the subpath from RelPermalink.
           HUGO_CANONIFYURLS=true HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
-            hugo --themesDir ../.. --gc --minify --destination public-logo-canon --baseURL "https://example.com/sub/"
+            hugo --themesDir ../.. --minify --destination public-logo-canon --baseURL "https://example.com/sub/"
           node ../.github/scripts/check-invariants.mjs public-logo-canon logo-path index.html \
             "https://example.com/sub/" "https://example.com/sub/posts/p1/=posts"
           # relativeURLs, served from a folder the build never named.
           HUGO_RELATIVEURLS=true HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
-            hugo --themesDir ../.. --gc --minify --destination public-logo-rel --baseURL "https://example.com/"
+            hugo --themesDir ../.. --minify --destination public-logo-rel --baseURL "https://example.com/"
           node ../.github/scripts/check-invariants.mjs public-logo-rel logo-path posts/index.html \
             "https://example.com/mirror/posts/=posts"
 
@@ -430,13 +430,13 @@ jobs:
           sed 's/^\$light-background: .*/$light-background: #abcdef;/' \
             assets/scss/_variables.scss > site-overrides/assets/scss/_variables.scss
           cd site-overrides
-          hugo --themesDir ../.. --gc --minify --destination public-overrides \
+          hugo --themesDir ../.. --minify --destination public-overrides \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-links.mjs public-overrides https://example.com/subpath/
           node ../.github/scripts/check-invariants.mjs public-overrides favicons
           node ../.github/scripts/check-invariants.mjs public-overrides site-overrides '#abcdef'
           mv static mystatic
-          hugo --themesDir ../.. --gc --minify --destination public-static-dir \
+          hugo --themesDir ../.. --minify --destination public-static-dir \
             --config config.toml,../.github/fixtures/favicon-static-dir.toml
           node ../.github/scripts/check-invariants.mjs public-static-dir favicons
 
@@ -448,7 +448,7 @@ jobs:
         working-directory: hello-friend-ai/exampleSite
         run: |
           # No copyright either: no empty <span>.
-          out=$(HUGO_COPYRIGHT="" hugo --themesDir ../.. --gc --destination public-shapes \
+          out=$(HUGO_COPYRIGHT="" hugo --themesDir ../.. --destination public-shapes \
             --config config.toml,../.github/fixtures/param-shapes.toml 2>&1) || { echo "$out"; exit 1; }
           for want in 'href="xmpp:jane@example.com"' 'href="matrix:u/jane:example.com"' \
                       'href="sgnl://signal.me/#p/&#43;33123456789"' 'href="tel:&#43;33123456789"'; do
@@ -489,7 +489,7 @@ jobs:
           done
           echo "  imageMaxWidth in px, one local font, a list of crawler lines"
           # Plain-value table params, and a page param build that is not a table.
-          out=$(hugo --themesDir ../.. --gc --destination public-shapes-plain \
+          out=$(hugo --themesDir ../.. --destination public-shapes-plain \
             --config ../.github/fixtures/param-shapes-plain.toml \
             --contentDir ../.github/fixtures/param-shapes-plain 2>&1) || { echo "$out"; exit 1; }
           for id in logo-shape portrait-shape social-shape commento-shape utterances-shape footer-shape favicon-shape ai-shape publisher-shape; do
@@ -527,7 +527,7 @@ jobs:
         run: |
           # The rss switch on, but no feed to link: only bottomText is left.
           HUGO_DISABLEKINDS=rss HUGO_PARAMS_FOOTER_TRADEMARK=false HUGO_PARAMS_FOOTER_AUTHOR=false \
-            HUGO_PARAMS_FOOTER_COPYRIGHT=false hugo --themesDir ../.. --gc --minify --destination public-footer
+            HUGO_PARAMS_FOOTER_COPYRIGHT=false hugo --themesDir ../.. --minify --destination public-footer
           [ "$(grep -o 'class=footer__inner' public-footer/index.html | wc -l)" = 1 ] \
             && ! grep -q 'footer__content></div>' public-footer/index.html \
             || { echo "  BAD  an empty footer block was drawn"; exit 1; }
@@ -536,7 +536,7 @@ jobs:
       - name: Check a table-shaped params.social
         working-directory: hello-friend-ai/exampleSite
         run: |
-          hugo --themesDir ../.. --gc --destination public-social-map \
+          hugo --themesDir ../.. --destination public-social-map \
             --config config.toml,../.github/fixtures/social-map.toml \
             --baseURL "https://example.com/subpath/"
           node ../.github/scripts/check-invariants.mjs public-social-map social-map fixturehandle
@@ -561,7 +561,7 @@ jobs:
       - name: Build the showcase under a subpath
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify --config ../exampleSite/config.toml,config.toml \
+          hugo --themesDir ../.. --minify --config ../exampleSite/config.toml,config.toml \
             --baseURL "https://example.com/subpath/showcase/"
 
       # The toggle's state before main.js runs, or without it.
@@ -764,7 +764,7 @@ jobs:
       - name: Check llms.txt with no note and no llms-full
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify \
+          hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-plain.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-plain
           node ../.github/scripts/check-llms.mjs public-plain https://example.com/subpath/showcase/
@@ -794,7 +794,7 @@ jobs:
           node ../.github/scripts/check-invariants.mjs public unique-ids
           # FAQs nested in another shortcode, whose raw HTML needs unsafe.
           cd ../exampleSite
-          HUGO_MARKUP_GOLDMARK_RENDERER_UNSAFE=true hugo --themesDir ../.. --gc --minify --panicOnWarning \
+          HUGO_MARKUP_GOLDMARK_RENDERER_UNSAFE=true hugo --themesDir ../.. --minify --panicOnWarning \
             --destination public-faq-nested --contentDir ../.github/fixtures/faq-nested
           node ../.github/scripts/check-invariants.mjs public-faq-nested unique-ids
 
@@ -803,7 +803,7 @@ jobs:
       - name: Check head URLs under relativeURLs and with no home page
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          HUGO_RELATIVEURLS=true HUGO_DISABLEKINDS=home hugo --themesDir ../.. --gc --minify \
+          HUGO_RELATIVEURLS=true HUGO_DISABLEKINDS=home hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml --destination public-relative
           for f in about/index.html kept-out-quoted/index.html; do
             [ "$(grep -cE 'rel=preload href=https://example.com|"url":""|"@id":"#person"|article:author" content>' "public-relative/$f")" = 0 ] \
@@ -821,9 +821,9 @@ jobs:
       - name: Check search finds its index and results under canonifyURLs and relativeURLs
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          HUGO_CANONIFYURLS=true hugo --themesDir ../.. --gc --minify --config ../exampleSite/config.toml,config.toml \
+          HUGO_CANONIFYURLS=true hugo --themesDir ../.. --minify --config ../exampleSite/config.toml,config.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-search-canon
-          HUGO_RELATIVEURLS=true hugo --themesDir ../.. --gc --minify --config ../exampleSite/config.toml,config.toml \
+          HUGO_RELATIVEURLS=true hugo --themesDir ../.. --minify --config ../exampleSite/config.toml,config.toml \
             --destination public-search-relative
           node ../.github/scripts/check-invariants.mjs public search-urls https://example.com/subpath/showcase/
           node ../.github/scripts/check-invariants.mjs public-search-canon search-urls https://example.com/subpath/showcase/
@@ -876,7 +876,7 @@ jobs:
       - name: Check the site switches honour a quoted value
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify \
+          hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-quoted.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-quoted
           post=public-quoted/posts/2026/01/everything-an-article-is-made-of/index.html
@@ -934,7 +934,7 @@ jobs:
       - name: Check the comments switch across all three providers
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify \
+          hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-comments.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-comments
           p=public-comments/posts/2026/01
@@ -956,7 +956,7 @@ jobs:
           [ "$(count 'data-id-root' "$on")" = 1 ] && [ "$(count '<comentario-comments>' "$on")" = 0 ] \
             || { echo "  BAD  a Commento script does not get exactly the Commento markup"; bad=1; }
           HUGO_PARAMS_COMMENTO_URL="https://comments.example.org/comentario.js" \
-            hugo --themesDir ../.. --gc --minify \
+            hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-comments.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-comentario > /dev/null
           f=public-comentario/posts/2026/01/a-video-where-a-gif-used-to-be/index.html
@@ -966,7 +966,7 @@ jobs:
           [ "$bad" = 0 ] && echo "  Commento gets its <div>, Comentario 3 its <comentario-comments>"
           # An unparsable url is the site's to fix, not a reason to abort.
           HUGO_PARAMS_COMMENTO_URL="http://[::1/js/commento.js" \
-            hugo --themesDir ../.. --gc --minify \
+            hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-comments.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-commento-bad > /dev/null \
             || { echo "  BAD  an unparsable commento url aborted the build"; exit 1; }
@@ -974,7 +974,7 @@ jobs:
             || { echo "  BAD  an unparsable commento url does not get the Commento markup"; bad=1; }
           [ "$bad" = 0 ] && echo "  an unparsable url still builds, with the Commento markup"
           HUGO_PRIVACY_DISQUS_DISABLE=true \
-            hugo --themesDir ../.. --gc --minify \
+            hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-comments.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-disqus-off > /dev/null
           [ -f public-disqus-off/posts/2026/01/a-video-where-a-gif-used-to-be/index.html ] && ! grep -rlE 'disqus\.com|hf-comments' public-disqus-off/posts \
@@ -985,7 +985,7 @@ jobs:
       - name: Check utterances follows the page's theme unless one is named
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify \
+          hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-comments.toml,../.github/fixtures/utterances-follow.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-utterances
           post=posts/2026/01/a-video-where-a-gif-used-to-be/index.html
@@ -1000,7 +1000,7 @@ jobs:
       - name: Check a quoted 0 keeps the default related limit
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify \
+          hugo --themesDir ../.. --minify \
             --config ../exampleSite/config.toml,config.toml,config-quoted-zero.toml \
             --baseURL "https://example.com/subpath/showcase/" --destination public-quoted-zero
           post=posts/2026/01/everything-an-article-is-made-of/index.html
@@ -1041,7 +1041,7 @@ jobs:
       - name: Check a leading-slash menu url under a subpath, in every language (showcase)
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify --destination public-menu-slash \
+          hugo --themesDir ../.. --minify --destination public-menu-slash \
             --config ../exampleSite/config.toml,config.toml,../.github/fixtures/menu-leading-slash.toml \
             --baseURL "https://example.com/subpath/showcase/"
           node ../.github/scripts/check-links.mjs public-menu-slash https://example.com/subpath/showcase/
@@ -1089,18 +1089,18 @@ jobs:
       - name: Check a logo with a dark variant, and an inlined one
         working-directory: hello-friend-ai/showcaseSite
         run: |
-          hugo --themesDir ../.. --gc --minify --destination public-logo-images \
+          hugo --themesDir ../.. --minify --destination public-logo-images \
             --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-images.toml \
             --baseURL "https://example.com/subpath/showcase/"
           node ../.github/scripts/check-links.mjs public-logo-images https://example.com/subpath/showcase/
           node ../.github/scripts/check-invariants.mjs public-logo-images logo-images logo-light.svg logo-dark.svg
-          hugo --themesDir ../.. --gc --minify --panicOnWarning --destination public-logo-inline \
+          hugo --themesDir ../.. --minify --panicOnWarning --destination public-logo-inline \
             --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-inline.toml \
             --baseURL "https://example.com/subpath/showcase/"
           node ../.github/scripts/check-invariants.mjs public-logo-inline logo-inline "Jane Doe & co" mark
           # Two exports of one logo share an id and a <style>.
           out=$(HUGO_PARAMS_LOGO_PATH=img/logo-pair-light.svg HUGO_PARAMS_LOGO_PATHDARK=img/logo-pair-dark.svg \
-            hugo --themesDir ../.. --gc --minify --destination public-logo-pair \
+            hugo --themesDir ../.. --minify --destination public-logo-pair \
             --config ../exampleSite/config.toml,config.toml,../.github/fixtures/logo-inline.toml 2>&1) || { echo "$out"; exit 1; }
           grep -q logo-inline-style <<< "$out" || { echo "  BAD  an inlined <style> did not warn"; exit 1; }
           grep -qF 'fill="url(#hf-logo-dark-grad)"' public-logo-pair/index.html \
