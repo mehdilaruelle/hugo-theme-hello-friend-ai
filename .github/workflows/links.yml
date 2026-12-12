@@ -131,6 +131,14 @@ jobs:
           check posts/2014/03/migrate-to-hugo-from-jekyll/index.html Posts=true
           check tags/go/index.html More=true Tags=true
           check about/index.html
+          # A %25 base: RelPermalink holds a stray %.
+          hugo --themesDir ../.. --minify --destination public-menu-pct \
+            --config config.toml,../.github/fixtures/menu-current.toml \
+            --baseURL "https://example.com/50%25off/"
+          pct() { node ../.github/scripts/check-invariants.mjs public-menu-pct menu-current "$@"; }
+          pct index.html Home=page
+          pct tags/index.html More=true Tags=page
+          pct tags/go/index.html More=true Tags=true
           # uglyURLs: a list page is tags/index.html, its menu url /tags/.
           # The logo: no /index.html/ link, and "#top" stays as given.
           HUGO_UGLYURLS=true HUGO_PARAMS_LOGO_LOGOHOMELINK="#top" \
@@ -402,9 +410,11 @@ jobs:
             "https://example.com/caf%c3%a9/posts/=posts" "https://example.com/caf%C3%A9/posts/x/=posts"
           grep -qF '<a href=/caf%C3%A9/50%25off/>' public-logo-path/index.html \
             || { echo "  BAD  logoHomeLink = \"50%off/\" does not link /caf%C3%A9/50%25off/"; exit 1; }
-          # An escaped % in the base stays escaped, as the browser keeps it.
-          HUGO_PARAMS_LOGO_LOGOHOMELINK="" HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true \
-            hugo --themesDir ../.. --minify --destination public-logo-pct --baseURL "https://example.com/50%25off/"
+          # An escaped % in the base stays escaped, as the browser keeps it; the
+          # demo's logoHomeLink = "/" is joined to it.
+          HUGO_PARAMS_LOGO_LOGOCURSORPATHNAME=true hugo --themesDir ../.. --minify --panicOnWarning \
+            --destination public-logo-pct --baseURL "https://example.com/50%25off/"
+          node ../.github/scripts/check-links.mjs public-logo-pct https://example.com/50%25off/
           node ../.github/scripts/check-invariants.mjs public-logo-pct logo-path index.html \
             "https://example.com/50%25off/" "https://example.com/50%25off/posts/=posts" \
             "https://example.com/50%25off/about.html=about"
@@ -792,9 +802,11 @@ jobs:
         working-directory: hello-friend-ai/showcaseSite
         run: |
           node ../.github/scripts/check-invariants.mjs public unique-ids
-          # FAQs nested in another shortcode, whose raw HTML needs unsafe.
+          # FAQs nested in another shortcode, whose raw HTML needs unsafe. The link
+          # hook puts the page URL before a #, its hex escapes lowercased.
           cd ../exampleSite
-          HUGO_MARKUP_GOLDMARK_RENDERER_UNSAFE=true hugo --themesDir ../.. --minify --panicOnWarning \
+          HUGO_MARKUP_GOLDMARK_RENDERER_UNSAFE=true HUGO_MARKUP_GOLDMARK_RENDERHOOKS_LINK_USEEMBEDDED=always \
+            hugo --themesDir ../.. --minify --panicOnWarning --baseURL "https://example.com/50%25off/Caf%C3%A9/" \
             --destination public-faq-nested --contentDir ../.github/fixtures/faq-nested
           node ../.github/scripts/check-invariants.mjs public-faq-nested unique-ids
 
