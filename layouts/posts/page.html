@@ -67,7 +67,8 @@
 
         {{- /* Formatting the zero time prints "0001-01-01 01:00". A guard each,
                not one around both: Hugo fills Lastmod independently of Date.
-               An update is after the date and the publication, as in json-ld.html. */ -}}
+               An update is after the date and not before the publication;
+               json-ld.html's dateModified tests only the second. */ -}}
         {{- $hasDate := not .Date.IsZero -}}
         {{- $hasLastmod := and (not .Lastmod.IsZero) (.Lastmod.After .Date) (not (.Lastmod.Before .PublishDate)) -}}
         {{ if or $hasDate $hasLastmod }}<p>
