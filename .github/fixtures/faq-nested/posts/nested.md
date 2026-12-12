@@ -3,7 +3,7 @@ title: "Questions nested in other shortcodes"
 date: 2026-10-20
 ---
 {{< faq "At the top?" >}}
-An answer with a note.[^1]
+An answer with a [note](#fn:1).[^1]
 
 [^1]: The top note.
 {{< /faq >}}

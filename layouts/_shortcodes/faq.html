@@ -14,12 +14,16 @@
 {{- $parent := .Parent -}}
 {{- range seq 8 }}{{ with $parent }}{{ $scope = printf "%d-%s" .Ordinal $scope }}{{ $parent = .Parent }}{{ end }}{{ end -}}
 {{- $scope = printf "faq%s" $scope -}}
-{{- $page := .Page.RelPermalink -}}
+{{- /* RelPermalink is decoded; the link hook writes it escaped, in either hex case. */ -}}
+{{- $page := (urls.Parse (replace .Page.RelPermalink "%" "%25")).EscapedPath -}}
+{{- $low := $page -}}
+{{- range findRE `%[0-9A-F]{2}` $page }}{{ $low = replace $low . (lower .) }}{{ end -}}
+{{- $pages := uniq (slice "" $page $low) -}}
 {{- range findRESubmatch `\sid="([^"]+)"` $html -}}
   {{- $id := index . 1 -}}
   {{- $enc := urls.PathEscape $id -}}
   {{- range $frag := uniq (slice $id $enc (cond (eq $id (lower $id)) (lower $enc) $enc)) -}}
-    {{- range slice "" $page -}}
+    {{- range $pages -}}
       {{- /* \ue000 holds the rewritten "#", so a later id cannot match the link again. */ -}}
       {{- $html = replace $html (printf `href="%s#%s"` . $frag) (printf "href=\"%s\ue000%s%s\"" . $scope $frag) -}}
     {{- end -}}
