@@ -48,6 +48,13 @@ jobs:
       - name: Check the translations against en.toml
         run: node .github/scripts/check-i18n.mjs .
 
+      - name: Check no Chinese or Japanese line breaks between two CJK characters
+        run: |
+          node .github/scripts/check-cjk-wrap.mjs exampleSite showcaseSite
+          root=$(mktemp -d)
+          printf -- '---\ntitle: t\n---\n日本語の\n**文**です。\n' > "$root/wrap.ja.md"
+          ! node .github/scripts/check-cjk-wrap.mjs "$root" 2>/dev/null || { echo "  BAD  a wrapped Japanese line passed"; exit 1; }
+
       # Persian `one` covers 0 too, so it keeps the number.
       - name: The translation check fails on a spelled-out Persian one
         run: |
