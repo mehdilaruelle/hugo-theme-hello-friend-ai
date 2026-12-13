@@ -17,7 +17,7 @@ for (const dir of process.argv.slice(2)) {
   for (const file of walk(dir, ".md")) {
     if (!/\.(?:ja|zh(?:-[a-z]+)?)\.md$/i.test(file)) continue;
     files++;
-    const lines = readFileSync(file, "utf8").split("\n");
+    const lines = readFileSync(file, "utf8").split(/\r?\n/);
     const fm = lines[0].trim();
     const start = fm === "---" || fm === "+++" ? lines.findIndex((l, j) => j && l.trim() === fm) + 1 : 0;
     let fence = null;
