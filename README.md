@@ -99,7 +99,7 @@ Kept current with Hugo:
 
 ## Requirements
 
-- **Hugo**, version **0.158.0 or newer** (CI builds on a recent release and on this minimum). Either
+- **Hugo**, version **0.160.1 or newer** (CI builds on a recent release and on this minimum). Either
   edition will do: the standard build compiles the stylesheet too, through
   Dart Sass.
 - **[Dart Sass](https://sass-lang.com/install/)** — required.
