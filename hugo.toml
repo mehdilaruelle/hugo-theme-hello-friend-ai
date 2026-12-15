@@ -29,4 +29,4 @@
 # just as well, so head.html reports a missing one instead.
 [module]
   [module.hugoVersion]
-    min = "0.158.0"
+    min = "0.160.1"
