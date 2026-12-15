@@ -9,6 +9,8 @@
   imageMaxWidth = "1200px"   # a CSS length, as the other widths are written
   description  = ["first", "second"]
   homeSubtitle = ["a", "b"]
+  customCSS    = ["css/kept.css", { x = "a.css" }]   # a table in the list is dropped, the path kept
+  customJS     = { y = "js/b.js" }
   [params.author]
     credentials = ["x"]
     description = ["Writes", "code"]
