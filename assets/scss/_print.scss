@@ -1,0 +1,67 @@
+@use "colour-tokens" as *;
+
+// Paper is white and browsers drop backgrounds by default: light tokens whatever
+// the theme, and only the article.
+@media print {
+  // Last in main.scss, so it outranks the dark tokens at the same specificity.
+  :root {
+    @include colour-tokens(light);
+  }
+
+  .menu-trigger,
+  .menu,
+  .theme-toggle,
+  .language-switcher,
+  .copy-code,
+  .heading-anchor,
+  .sharing-buttons,
+  .pagination,
+  .related,
+  #hf-comments,
+  #hf-commento,
+  .utterances,
+  .utterances-follow,
+  comentario-comments {
+    display: none !important;
+  }
+
+  // Chroma writes light text over its own dark ground, which must print or the
+  // code is white on white. Paper cannot scroll: wrap, as on a phone.
+  pre {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  // linenos=table numbers sit in their own cell, which a wrapped line would
+  // misalign; linenos=inline keeps each number with its line.
+  .highlight td:first-child:not(:last-child) {
+    display: none;
+  }
+
+  // A background image.
+  .flag {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  pre,
+  blockquote,
+  figure,
+  table,
+  img {
+    break-inside: avoid;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid;
+  }
+
+  .post-content a[href^="http"]::after,
+  .post-content a[href^="//"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+  }
+}
