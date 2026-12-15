@@ -18,6 +18,7 @@
   .pagination,
   .related,
   #hf-comments,
+  #hf-commento,
   .utterances,
   .utterances-follow,
   comentario-comments {
@@ -31,6 +32,12 @@
     -webkit-print-color-adjust: exact;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  // linenos=table numbers sit in their own cell, which a wrapped line would
+  // misalign; linenos=inline keeps each number with its line.
+  .highlight td:first-child:not(:last-child) {
+    display: none;
   }
 
   // A background image.
@@ -51,7 +58,8 @@
     break-after: avoid;
   }
 
-  .post-content a[href^="http"]::after {
+  .post-content a[href^="http"]::after,
+  .post-content a[href^="//"]::after {
     content: " (" attr(href) ")";
     font-size: 0.8em;
     overflow-wrap: anywhere;
