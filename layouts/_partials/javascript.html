@@ -25,8 +25,8 @@
 
 {{- /* Same as customCSS in head.html. */ -}}
 {{ range partial "as-list.html" ($.Site.Params.customJS | default slice) }}
-    {{- with . }}
-        <script src="{{ partialCached "root-url.html" . (printf "%v" .) | safeURL }}"></script>
+    {{- with partial "string-param.html" (dict "value" . "name" "customJS") }}
+        <script src="{{ partialCached "root-url.html" . . | safeURL }}"></script>
     {{- end }}
 {{ end }}
 

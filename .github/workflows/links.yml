@@ -469,12 +469,13 @@ jobs:
           echo "  contact schemes as given, javascript: dropped"
           for id in ogimage-shape verification-shape credentials-shape author-description-shape css-param-invalid portrait-width-invalid url-scheme-refused default-theme-value \
                     description-shape homesubtitle-shape portrait-path-shape publisher-logo-shape \
-                    subtitle-shape logo-logotext-shape llmsnote-shape; do
+                    subtitle-shape logo-logotext-shape llmsnote-shape customcss-shape customjs-shape; do
             grep -q "$id" <<< "$out" || { echo "  BAD  no $id warning"; exit 1; }
           done
           grep -q 'data-domain="example.org,example.net" src="https://plausible.io/js/script.js"' public-shapes/index.html \
             || { echo "  BAD  plausibleDataDomain as a list is not comma-joined, or gets no script"; exit 1; }
           ! grep -l 'map\[' public-shapes/index.html public-shapes/llms.txt || { echo "  BAD  a table param was printed"; exit 1; }
+          grep -q 'href="[^"]*/css/kept.css"' public-shapes/index.html || { echo "  BAD  a customCSS path beside a table was dropped"; exit 1; }
           [ "$(grep -c '<span></span>' public-shapes/index.html)" = 0 ] || { echo "  BAD  an empty footer entry, or no page"; exit 1; }
           grep -q themecolor-shape <<< "$out" && ! grep -q 'name="theme-color"' public-shapes/index.html \
             || { echo "  BAD  a themeColor table was written, or did not warn"; exit 1; }
