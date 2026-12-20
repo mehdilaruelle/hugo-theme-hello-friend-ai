@@ -321,6 +321,19 @@ The [style gallery](https://xyproto.github.io/splash/docs/) shows what is
 available. A language Chroma does not know is rendered as plain text in the
 page's own colours, which stays readable in either theme.
 
+### A filename above the code
+
+Give the fence a `title` and it is shown in a tab joined to the top of the
+block:
+
+<pre>
+``` go {title="main.go"}
+package main
+```
+</pre>
+
+It is text, not a link, and it is not copied with the code.
+
 ## Audio Support
 
 You wrote an article and recorded it? Or do you have a special music that you would like to put on a certain article? Then you can do this now without further ado.
