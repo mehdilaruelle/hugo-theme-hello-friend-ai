@@ -111,6 +111,22 @@ jobs:
           node ../.github/scripts/check-links.mjs public-menu https://example.com/subpath/
           node ../.github/scripts/check-invariants.mjs public-menu menu
 
+      # Every language under its own directory, the root a redirect: no demo builds it.
+      - name: Check every link with each language in its own directory
+        working-directory: hello-friend-ai/exampleSite
+        run: |
+          hugo --themesDir ../.. --minify --panicOnWarning --destination public-lang-subdir \
+            --config config.toml,../.github/fixtures/lang-subdir.toml \
+            --baseURL "https://example.com/subpath/"
+          node ../.github/scripts/check-links.mjs public-lang-subdir https://example.com/subpath/
+          node ../.github/scripts/check-markup.mjs public-lang-subdir
+          node ../.github/scripts/check-seo.mjs public-lang-subdir
+          for l in en fr; do
+            grep -q "<loc>https://example.com/subpath/$l/sitemap.xml</loc>" public-lang-subdir/sitemap.xml \
+              || { echo "  BAD  the sitemap index does not name $l/sitemap.xml"; exit 1; }
+          done
+          echo "  links, markup and SEO hold with /en/ and /fr/"
+
       - name: Check a leading-slash menu url under a subpath, in every language (demo)
         working-directory: hello-friend-ai/exampleSite
         run: |
