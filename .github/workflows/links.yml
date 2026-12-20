@@ -236,6 +236,14 @@ jobs:
           echo "  only a later lastmod is an update, and it moves the feeds' lastBuildDate"
           node ../.github/scripts/check-invariants.mjs public-seo-shapes title-plain \
             posts/2026/10/cheap-or-dear/index.html 'Cheap ($$) or dear ($$$$)?'
+          # Under params:, as posts/page.html always showed it: every tag says the same.
+          f=public-seo-shapes/posts/2024/03/a-description-set-under-params/index.html
+          for want in '<meta name=description content="Set under params, read as the description.">' \
+                      '<meta property="og:description" content="Set under params, read as the description.">' \
+                      '"description":"Set under params, read as the description."'; do
+            grep -qF "$want" "$f" || { echo "  BAD  no $want"; exit 1; }
+          done
+          echo "  a description set under params is the page's description everywhere"
 
       - name: Check a url naming a file warns when the md copy would replace it, and llms.txt keeps no heading
         working-directory: hello-friend-ai/exampleSite

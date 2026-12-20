@@ -55,7 +55,7 @@
                                 {{- /* Description first, .Summary as a fallback, cut short. */ -}}
                                 {{- $excerpt := "" }}
                                 {{- if partialCached "switch.html" .Site.Params.enableListExcerpts .Site.Params.enableListExcerpts }}
-                                    {{- $excerpt = .Description | default (partial "flatten.html" .Summary | truncate 200) }}
+                                    {{- $excerpt = partial "page-description.html" . | default (partial "flatten.html" .Summary | truncate 200) }}
                                 {{- end }}
                                 <li class="post-item">
                                     <a href="{{.Permalink}}" class="post-item-inner{{ if $thumbnail }} post-item-inner--thumbnail{{ end }}{{ if $excerpt }} post-item-inner--excerpt{{ end }}">

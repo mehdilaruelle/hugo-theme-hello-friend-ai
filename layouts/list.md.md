@@ -4,7 +4,7 @@
 {{- $children := .Pages -}}
 {{- if eq .Kind "taxonomy" -}}{{- $children = partial "list-pages.html" . -}}{{- end -}}
 {{- $children = partial "md/pages.html" $children -}}
-{{- $desc := cond (and (not .Description) .Summary) "" (partial "description.html" .) -}}
+{{- $desc := cond (and (not (partial "page-description.html" .)) .Summary) "" (partial "description.html" .) -}}
 {{ partial "md/header.html" (dict "page" . "title" (partial "title.html" .) "desc" $desc) }}
 {{- partial "md/list.html" (dict "heading" (partialCached "i18n.html" (dict "key" "contents" "fallback" "Contents") "contents" "Contents") "pages" $children) }}
 {{- with .Params.llmsNote }}

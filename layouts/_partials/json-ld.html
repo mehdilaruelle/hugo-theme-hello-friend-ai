@@ -47,7 +47,7 @@
     "inLanguage" .Language.Lang
   -}}
   {{- /* Only the site's may hold markup; the page's own is text: List<String>. */ -}}
-  {{- with .Description | default (partialCached "site-description.html" .) -}}
+  {{- with partial "page-description.html" . | default (partialCached "site-description.html" .) -}}
     {{- $data = merge $data (dict "description" .) -}}
   {{- end -}}
   {{- with $author -}}
@@ -67,7 +67,7 @@
     "name" (partialCached "title-plain.html" . .)
     "inLanguage" .Language.Lang
   -}}
-  {{- with .Description -}}
+  {{- with partial "page-description.html" . -}}
     {{- $data = merge $data (dict "description" .) -}}
   {{- end -}}
   {{- /* $person always carries at least its @type, so it cannot be the test.
@@ -125,7 +125,7 @@
     {{- $data = merge $data (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
   {{- end -}}
   {{- /* htmlUnescape again: truncate escapes plain text; jsonify escapes. */ -}}
-  {{- with .Description | default (partial "flatten.html" .Summary | truncate 300 "" | htmlUnescape) -}}
+  {{- with partial "page-description.html" . | default (partial "flatten.html" .Summary | truncate 300 "" | htmlUnescape) -}}
     {{- $data = merge $data (dict "description" .) -}}
   {{- end -}}
   {{- with $author -}}

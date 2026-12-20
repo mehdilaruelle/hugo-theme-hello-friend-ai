@@ -1,6 +1,6 @@
 {{- /* The home page's description is text; the subtitle and the site
        description are HTML wherever else they are shown. */ -}}
-{{- $desc := .Description | default (partial "md/home-description.html" .) -}}
+{{- $desc := partial "page-description.html" . | default (partial "md/home-description.html" .) -}}
 {{- /* .Pages leaves out the pages Hugo generates, so /tags/ and /categories/
        were published with nothing linking them. */ -}}
 {{- $children := slice -}}

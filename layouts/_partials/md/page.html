@@ -3,7 +3,7 @@
        body leaves full of entities. Shared with llms-full.txt. */ -}}
 {{- $body := partial "md/body.html" . -}}
 {{- $note := "" -}}
-{{- with .Description }}{{ $note = partial "md/plain.html" (dict "text" .) }}{{ else }}{{ $note = partial "md/plain.html" (dict "text" $.Summary "html" true) }}{{ end -}}
+{{- with partial "page-description.html" . }}{{ $note = partial "md/plain.html" (dict "text" .) }}{{ else }}{{ $note = partial "md/plain.html" (dict "text" $.Summary "html" true) }}{{ end -}}
 # {{ partial "md/inline.html" (dict "text" (partial "title.html" .) "as" "heading") | safeHTML }}
 {{ with $note }}
 > {{ partial "md/inline.html" (dict "text" . "as" "quote") | safeHTML }}

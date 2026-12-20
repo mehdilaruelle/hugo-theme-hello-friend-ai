@@ -28,9 +28,7 @@
                the markup and not a pixel. */ -}}
         <h1 class="post-title">{{ partial "title-inline.html" (dict "text" (partial "title.html" .) "with" "&lt;") | markdownify }}</h1>
 
-        {{- /* The fallback keeps a description set under `params:`. `index` reads it
-               without the Hugo 0.169 deprecation warning that .Params.description raises. */}}
-        {{ with or .Description (index .Params "description") }}
+        {{ with partial "page-description.html" . }}
           <div class="post-excerpt">{{ . }}</div>
         {{ end }}
 
