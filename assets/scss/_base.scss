@@ -526,8 +526,7 @@ hr {
 
 .code-block__title + .highlight pre {
   margin-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-radius: 0 0 8px 8px;
 }
 
 // Copy button on code blocks.
@@ -630,14 +629,13 @@ pre > code[data-lang]:not([data-lang=""])::before {
     padding-top: 2.75rem;
   }
 
-  // The title already makes room for them, and names the file, so the label
-  // gives way rather than sit on a long name for good.
+  // The title makes room for them, and the label gives way to the name.
   .code-block__title + .highlight pre {
     padding-top: 10px;
-  }
 
-  .code-block__title + .highlight pre > code::before {
-    display: none;
+    > code::before {
+      display: none;
+    }
   }
 }
 
