@@ -9,13 +9,14 @@
   the next when each holds a different set of posts.
 */ -}}
 {{- $description := "" -}}
-{{- if and .IsHome (not .Description) -}}
+{{- $own := partial "page-description.html" . -}}
+{{- if and .IsHome (not $own) -}}
   {{- /* homeSubtitle is the line under the title. A front page with a
          description of its own says what the site is for at the length a search
          result gives it, so that wins. */ -}}
   {{- $description = partial "string-param.html" (dict "value" site.Params.homeSubtitle "name" "homeSubtitle") | plainify | htmlUnescape -}}
-{{- else if .Description -}}
-  {{- $description = .Description -}}
+{{- else if $own -}}
+  {{- $description = $own -}}
 {{- else if and (eq .Kind "taxonomy") (not .Summary) -}}
   {{- /* Through i18n.html rather than i18n: with
          enableMissingTranslationPlaceholders on, a missing key renders

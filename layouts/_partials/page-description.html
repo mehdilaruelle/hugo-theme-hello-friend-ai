@@ -1,0 +1,6 @@
+{{- /* The page's description: its front matter's, or one set under params:,
+       which posts/page.html has always shown. index, not .Params.description,
+       which Hugo 0.169 deprecates. */ -}}
+{{- $d := strings.TrimSpace .Description -}}
+{{- if not $d }}{{ with index .Params "description" }}{{ if eq (printf "%T" .) "string" }}{{ $d = strings.TrimSpace . }}{{ end }}{{ end }}{{ end -}}
+{{- return $d -}}

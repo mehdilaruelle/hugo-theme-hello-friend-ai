@@ -1,6 +1,6 @@
 {{- /* One line, because a newline ends a list item. */ -}}
 {{- $note := "" -}}
-{{- with .Description }}{{ $note = partial "md/plain.html" (dict "text" .) }}{{ else }}{{ $note = partial "md/plain.html" (dict "text" $.Summary "html" true) }}{{ end -}}
+{{- with partial "page-description.html" . }}{{ $note = partial "md/plain.html" (dict "text" .) }}{{ else }}{{ $note = partial "md/plain.html" (dict "text" $.Summary "html" true) }}{{ end -}}
 {{- with $note -}}
   {{- $note = partial "escape-lt.html" (dict "text" (. | truncate 200 "…" | htmlUnescape) "with" `\<`) -}}
 {{- end -}}
