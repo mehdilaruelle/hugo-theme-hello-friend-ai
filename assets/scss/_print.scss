@@ -58,8 +58,9 @@
     break-after: avoid;
   }
 
-  .post-content a[href^="http"]::after,
-  .post-content a[href^="//"]::after {
+  // print.js marks the links whose URL would repeat what the page already says.
+  .post-content a[href^="http"]:not(.print-no-url)::after,
+  .post-content a[href^="//"]:not(.print-no-url)::after {
     content: " (" attr(href) ")";
     font-size: 0.8em;
     overflow-wrap: anywhere;
