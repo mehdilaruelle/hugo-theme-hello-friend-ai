@@ -942,6 +942,16 @@ const checks = {
     ok("the language label is placed by the copy button's measured width");
   },
 
+  // ```go {title="main.go"} is drawn as a tab above the code, not left as a tooltip.
+  "code-title"() {
+    noEmptyDiv("code-block__title");
+    for (const p of pages(dir)) {
+      const tip = readFileSync(p, "utf8").match(/<div\b[^>]*>/gi)?.find((d) => hasClass(d, "highlight") && attr(d, "title") !== null);
+      if (tip) fail(`${rel(p)}: a fence's title was left on the highlight as a tooltip`, tip);
+    }
+    ok("a fence's title is drawn above the code");
+  },
+
   // An indented block's pre takes focus from copy-code.js, clipboard or not.
   "code-focus"() {
     const js = [...walk(dir, ".js")].map((f) => readFileSync(f, "utf8")).find((s) => s.includes("copy-code--done")) ?? "";

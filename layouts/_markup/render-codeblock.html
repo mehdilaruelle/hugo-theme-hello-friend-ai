@@ -16,9 +16,12 @@
 {{- end -}}
 {{- $class := "" -}}
 {{- $attrs := "" -}}
+{{- $title := "" -}}
 {{- range $k, $v := .Attributes -}}
   {{- with printf "%v" $v -}}
-    {{- if eq $k "class" -}}
+    {{- if eq $k "title" -}}
+      {{- $title = . -}}
+    {{- else if eq $k "class" -}}
       {{- $class = printf " %s" (htmlEscape .) -}}
     {{- else -}}
       {{- $attrs = printf "%s %s=\"%s\"" $attrs $k (htmlEscape .) -}}
@@ -29,4 +32,7 @@
 {{- if or $class $attrs -}}
   {{- $html = replace $html `<div class="highlight">` (printf `<div class="highlight%s"%s>` $class $attrs) 1 | safeHTML -}}
 {{- end -}}
-<div class="code-block">{{ $html }}</div>
+<div class="code-block">
+  {{- with $title }}<div class="code-block__title">{{ . }}</div>{{ end -}}
+  {{ $html -}}
+</div>

@@ -504,6 +504,32 @@ hr {
   position: relative;
 }
 
+// ```go {title="main.go"}: a tab joined to the top of the code. Tall enough to
+// hold the copy button and the language label, which stay where they are.
+.code-block__title {
+  margin-top: 10px;
+  // Centred on the controls: 8px, their 26.8px, 8px.
+  padding: 0.65rem 20px;
+  padding-right: calc(var(--copy-code-width, 4rem) + 16px);
+  border-radius: 8px 8px 0 0;
+  direction: ltr;
+  text-align: left;
+  font-family: Consolas, Monaco, Andale Mono, Ubuntu Mono, monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--background-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.code-block__title + .highlight pre {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 // Copy button on code blocks.
 //
 // Hidden until the block is hovered or the button itself is focused, so it
@@ -602,6 +628,16 @@ pre > code[data-lang]:not([data-lang=""])::before {
 
   .code-block pre {
     padding-top: 2.75rem;
+  }
+
+  // The title already makes room for them, and names the file, so the label
+  // gives way rather than sit on a long name for good.
+  .code-block__title + .highlight pre {
+    padding-top: 10px;
+  }
+
+  .code-block__title + .highlight pre > code::before {
+    display: none;
   }
 }
 
