@@ -9,7 +9,7 @@ document.addEventListener('click', (e) => {
 
   const frame = document.createElement('iframe');
   frame.src = link.dataset.embed;
-  frame.title = link.dataset.title;
+  frame.title = link.querySelector('.youtube__title').textContent;
   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.allowFullscreen = true;
   // YouTube refuses to play for a page that sends no referrer.

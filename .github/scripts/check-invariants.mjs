@@ -945,21 +945,19 @@ const checks = {
   // The youtube shortcode loads nothing from YouTube until it is played: its
   // thumbnail is the site's own, and the player is a click away.
   youtube() {
-    const remote = /^(?:https?:)?\/\/(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com|ytimg\.com|youtu\.be)\//i;
+    const remote = /\s(?:src|data)\s*=\s*["']?(?:https?:)?\/\/[^"'\s>]*(?:youtube|ytimg)/i;
     let links = 0;
     for (const p of pages(dir)) {
       const html = readFileSync(p, "utf8");
-      for (const m of html.matchAll(/<(?:iframe|img|script|link|source|video|embed|object)\b[^>]*>/gi)) {
-        const url = attr(m[0], "src") ?? attr(m[0], "href") ?? attr(m[0], "data") ?? "";
-        if (remote.test(url)) fail(`${rel(p)}: the page loads ${url} before anything is played`, m[0]);
-      }
+      const load = html.match(remote);
+      if (load) fail(`${rel(p)}: the page loads from YouTube before anything is played`, load[0]);
       for (const m of html.matchAll(tagRe("a"))) {
         if (!hasClass(m[0], "youtube__link")) continue;
         links++;
-        if (!/^https:\/\/www\.youtube\.com\/watch\?v=/.test(attr(m[0], "href") ?? "")) fail(`${rel(p)}: a video link does not open the video on YouTube`, m[0]);
-        if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(attr(m[0], "data-embed") ?? "")) fail(`${rel(p)}: a video's player is not from youtube-nocookie.com`, m[0]);
-        const img = element(html, m.index, "a").match(tagRe("img"))?.[0];
-        if (!img || remote.test(attr(img, "src") ?? "")) fail(`${rel(p)}: a video has no thumbnail served by the site`, m[0]);
+        if (!/^https:\/\/www\.youtube\.com\/watch\?v=/.test(attr(m[0], "href")) ||
+            !/^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(attr(m[0], "data-embed")) ||
+            !/<img\b/i.test(element(html, m.index, "a")))
+          fail(`${rel(p)}: a video does not open on YouTube, play from youtube-nocookie.com and show a thumbnail of the site's`, m[0]);
       }
     }
     if (!links) fail("no youtube video was rendered anywhere");

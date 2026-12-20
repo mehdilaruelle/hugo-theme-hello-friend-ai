@@ -19,28 +19,20 @@
 
 {{- $watch := printf "https://www.youtube.com/watch?v=%s" $id -}}
 {{- $title := .Get "title" -}}
-{{- $found := false -}}
-{{- with try (resources.GetRemote (printf "https://www.youtube.com/oembed?format=json&url=%s" (urlquery $watch))) -}}
-  {{- with .Value -}}
-    {{- $found = true -}}
-    {{- $title = $title | default (transform.Unmarshal .).title -}}
+{{- if not $title -}}
+  {{- with (try (resources.GetRemote (printf "https://www.youtube.com/oembed?format=json&url=%s" (urlquery $watch)))).Value -}}
+    {{- $title = (transform.Unmarshal .).title -}}
   {{- end -}}
 {{- end -}}
 
 {{- /* maxresdefault exists only for an HD upload; hqdefault is 4:3 with black
        bars, which Fill crops away. */ -}}
 {{- $thumb := "" -}}
-{{- range slice "maxresdefault" "hqdefault" -}}
-  {{- if and $found (not $thumb) -}}
-    {{- with try (resources.GetRemote (printf "https://i.ytimg.com/vi/%s/%s.jpg" $id .)) -}}
-      {{- with .Value -}}
-        {{- $w := cond (lt .Width 960) .Width 960 -}}
-        {{- $thumb = (resources.Copy (printf "images/youtube/%s.jpg" $id) .).Fill (printf "%dx%d Center webp" $w (div (mul $w 9) 16)) -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- if not $thumb -}}
+{{- $img := printf "https://i.ytimg.com/vi/%s/" $id -}}
+{{- with or (try (resources.GetRemote (print $img "maxresdefault.jpg"))).Value (try (resources.GetRemote (print $img "hqdefault.jpg"))).Value -}}
+  {{- $w := cond (lt .Width 960) .Width 960 -}}
+  {{- $thumb = (resources.Copy (printf "images/youtube/%s.jpg" $id) .).Fill (printf "%dx%d Center webp" $w (div (mul $w 9) 16)) -}}
+{{- else -}}
   {{- warnidf "warning-youtube-remote" "%s: could not read video %s from YouTube; it is shown as a link with no thumbnail" .Position $id -}}
 {{- end -}}
 
@@ -51,7 +43,7 @@
   {{- $embed = printf "%s&start=%d" $embed $start -}}
 {{- end -}}
 <div class="youtube{{ with .Get "class" }} {{ . }}{{ end }}">
-  <a class="youtube__link" href="{{ $watch }}" data-embed="{{ $embed }}" data-title="{{ $title }}"
+  <a class="youtube__link" href="{{ $watch }}" data-embed="{{ $embed }}"
      aria-label="{{ partial "i18n.html" (dict "key" "youtubePlay" "fallback" (printf "Play “%s” on YouTube" $title) "args" (dict "Title" $title)) }}">
     {{- with $thumb }}<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" decoding="async">{{ end }}
     <span class="youtube__title">{{ $title }}</span>
