@@ -185,3 +185,6 @@ other = "Uyarı"
 
 [alertCaution]
 other = "Dikkat"
+
+[youtubePlay]
+other = "“{{ .Title }}” videosunu YouTube’da oynat"

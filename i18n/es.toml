@@ -185,3 +185,6 @@ other = "Advertencia"
 
 [alertCaution]
 other = "Precaución"
+
+[youtubePlay]
+other = "Reproducir «{{ .Title }}» en YouTube"

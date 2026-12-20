@@ -184,3 +184,6 @@ other = "경고"
 
 [alertCaution]
 other = "주의"
+
+[youtubePlay]
+other = "YouTube에서 “{{ .Title }}” 재생"

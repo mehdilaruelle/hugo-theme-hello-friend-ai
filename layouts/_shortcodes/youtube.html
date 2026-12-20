@@ -1,0 +1,52 @@
+{{- /*
+  A YouTube video that loads nothing from YouTube until it is played.
+
+  Replaces Hugo's own shortcode, which puts the player in the page and so
+  sends every visitor to YouTube. Here the title and the thumbnail are fetched
+  at build time and served from the site. A click swaps in the player from
+  youtube-nocookie.com; without JavaScript the link opens the video on YouTube.
+
+      {{< youtube 0RKpf3rK57I >}}
+      {{< youtube id="0RKpf3rK57I" title="Hugo in 100 seconds" start="30" >}}
+*/ -}}
+
+{{- $id := cond .IsNamedParams (.Get "id") (.Get 0) | default "" -}}
+{{- if not (findRE `^[A-Za-z0-9_-]{11}$` $id) -}}
+  {{- errorf "%s: youtube needs the 11-character id of a video, not %q" .Position $id -}}
+{{- end -}}
+{{- $start := 0 -}}
+{{- with .Get "start" }}{{ $start = int . }}{{ end -}}
+
+{{- $watch := printf "https://www.youtube.com/watch?v=%s" $id -}}
+{{- $title := .Get "title" -}}
+{{- if not $title -}}
+  {{- with (try (resources.GetRemote (printf "https://www.youtube.com/oembed?format=json&url=%s" (urlquery $watch)))).Value -}}
+    {{- $title = (transform.Unmarshal .).title -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* maxresdefault exists only for an HD upload; hqdefault is 4:3 with black
+       bars, which Fill crops away. */ -}}
+{{- $thumb := "" -}}
+{{- $img := printf "https://i.ytimg.com/vi/%s/" $id -}}
+{{- with or (try (resources.GetRemote (print $img "maxresdefault.jpg"))).Value (try (resources.GetRemote (print $img "hqdefault.jpg"))).Value -}}
+  {{- $w := cond (lt .Width 960) .Width 960 -}}
+  {{- $thumb = (resources.Copy (printf "images/youtube/%s.jpg" $id) .).Fill (printf "%dx%d Center webp" $w (div (mul $w 9) 16)) -}}
+{{- else -}}
+  {{- warnidf "warning-youtube-remote" "%s: could not read video %s from YouTube; it is shown as a link with no thumbnail" .Position $id -}}
+{{- end -}}
+
+{{- $title = $title | default $id -}}
+{{- $embed := printf "https://www.youtube-nocookie.com/embed/%s?autoplay=1" $id -}}
+{{- if $start -}}
+  {{- $watch = printf "%s&t=%ds" $watch $start -}}
+  {{- $embed = printf "%s&start=%d" $embed $start -}}
+{{- end -}}
+<div class="youtube{{ with .Get "class" }} {{ . }}{{ end }}">
+  <a class="youtube__link" href="{{ $watch }}" data-embed="{{ $embed }}"
+     aria-label="{{ partial "i18n.html" (dict "key" "youtubePlay" "fallback" (printf "Play “%s” on YouTube" $title) "args" (dict "Title" $title)) }}">
+    {{- with $thumb }}<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy" decoding="async">{{ end }}
+    <span class="youtube__title">{{ $title }}</span>
+    <span class="youtube__play"></span>
+  </a>
+</div>

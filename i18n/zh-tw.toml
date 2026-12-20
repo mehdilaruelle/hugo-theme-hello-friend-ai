@@ -185,3 +185,6 @@ other = "警告"
 
 [alertCaution]
 other = "小心"
+
+[youtubePlay]
+other = "在 YouTube 上播放「{{ .Title }}」"

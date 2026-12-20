@@ -942,6 +942,28 @@ const checks = {
     ok("the language label is placed by the copy button's measured width");
   },
 
+  // The youtube shortcode loads nothing from YouTube until it is played: its
+  // thumbnail is the site's own, and the player is a click away.
+  youtube() {
+    const remote = /\s(?:src|data)\s*=\s*["']?(?:https?:)?\/\/[^"'\s>]*(?:youtube|ytimg)/i;
+    let links = 0;
+    for (const p of pages(dir)) {
+      const html = readFileSync(p, "utf8");
+      const load = html.match(remote);
+      if (load) fail(`${rel(p)}: the page loads from YouTube before anything is played`, load[0]);
+      for (const m of html.matchAll(tagRe("a"))) {
+        if (!hasClass(m[0], "youtube__link")) continue;
+        links++;
+        if (!/^https:\/\/www\.youtube\.com\/watch\?v=/.test(attr(m[0], "href")) ||
+            !/^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(attr(m[0], "data-embed")) ||
+            !/<img\b/i.test(element(html, m.index, "a")))
+          fail(`${rel(p)}: a video does not open on YouTube, play from youtube-nocookie.com and show a thumbnail of the site's`, m[0]);
+      }
+    }
+    if (!links) fail("no youtube video was rendered anywhere");
+    ok(`${links} youtube videos load nothing from YouTube until played, each with a thumbnail served by the site`);
+  },
+
   // An indented block's pre takes focus from copy-code.js, clipboard or not.
   "code-focus"() {
     const js = [...walk(dir, ".js")].map((f) => readFileSync(f, "utf8")).find((s) => s.includes("copy-code--done")) ?? "";

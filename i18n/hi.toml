@@ -185,3 +185,6 @@ other = "चेतावनी"
 
 [alertCaution]
 other = "सावधानी"
+
+[youtubePlay]
+other = "YouTube पर “{{ .Title }}” चलाएँ"

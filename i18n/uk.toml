@@ -189,3 +189,6 @@ other = "Попередження"
 
 [alertCaution]
 other = "Обережно"
+
+[youtubePlay]
+other = "Дивитися «{{ .Title }}» на YouTube"

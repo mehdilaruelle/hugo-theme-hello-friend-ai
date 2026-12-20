@@ -208,6 +208,33 @@ ffmpeg -i demo.gif -vf "scale=1600:-2:flags=lanczos" -c:v libx264 -crf 26 -prese
 ffmpeg -i demo.gif -vf "scale=1600:-2:flags=lanczos" -frames:v 1 demo.jpg
 ```
 
+### youtube
+
+Replaces Hugo's own `youtube` shortcode. Hugo's puts YouTube's player in the
+page, so every visitor's browser contacts YouTube and Google before anything is
+played. This one fetches the title and the thumbnail when the site is built
+and serves them from your site. Nothing is loaded from YouTube until the
+reader clicks; the player then comes from `youtube-nocookie.com`. Without
+JavaScript, the click opens the video on YouTube.
+
+Properties:
+
+  - `id` (required, also accepted as the first positional argument)
+  - `title` (optional, default: the video's title on YouTube)
+  - `start` (optional, in seconds)
+  - `class` (optional, added to the wrapper)
+
+Example:
+
+``` golang
+{{< youtube 0RKpf3rK57I >}}
+{{< youtube id="0RKpf3rK57I" title="Hugo in 100 seconds" start="30" >}}
+```
+
+The build has to reach YouTube. When it cannot, the video is shown as a plain
+link with its title or its id, and Hugo warns with the id `warning-youtube-remote`,
+which `ignoreLogs = ['warning-youtube-remote']` silences.
+
 ### gallery
 
 A grid of thumbnails, each a link to the full picture. The pictures are files,

@@ -185,3 +185,6 @@ other = "Peringatan"
 
 [alertCaution]
 other = "Perhatian"
+
+[youtubePlay]
+other = "Putar “{{ .Title }}” di YouTube"

@@ -186,3 +186,6 @@ other = "警告"
 
 [alertCaution]
 other = "注意"
+
+[youtubePlay]
+other = "「{{ .Title }}」を YouTube で再生"

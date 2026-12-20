@@ -188,3 +188,6 @@ other = "Avertisment"
 
 [alertCaution]
 other = "Atenție"
+
+[youtubePlay]
+other = "Redă „{{ .Title }}” pe YouTube"

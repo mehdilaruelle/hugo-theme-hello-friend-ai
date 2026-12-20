@@ -200,3 +200,6 @@ other = "تحذير"
 
 [alertCaution]
 other = "احذر"
+
+[youtubePlay]
+other = "شغّل «{{ .Title }}» على YouTube"
