@@ -34,7 +34,7 @@ Added here, and absent from hello-friend-ng:
   without refusing citation, and `noai` to keep one page out. See
   [llms.txt](docs/config.md#llmstxt) and [AI crawlers](docs/config.md#ai-crawlers).
 - **For writing:** GitHub-style alerts, series navigation, maths, and the
-  `gallery`, `video` and `faq` shortcodes. See [Writing content](docs/content.md).
+  `gallery`, `video`, `youtube` and `faq` shortcodes. See [Writing content](docs/content.md).
 - **For readers:** a search page, related posts, front page content from
   `content/_index.md` and a content column of the width you choose.
 - **For search engines:** JSON-LD structured data, breadcrumbs and a complete
@@ -88,6 +88,7 @@ Kept current with Hugo:
 - Support for [Plausible](https://plausible.io) (thanks to [@Joffcom](https://github.com/Joffcom))
 - Support for [utterances](https://utteranc.es/) comment system
 - A `gallery` shortcode: a page bundle's pictures as a grid of thumbnails, see [Built-in shortcodes](docs/content.md#gallery)
+- A `youtube` shortcode that loads nothing from YouTube until the video is played, see [Built-in shortcodes](docs/content.md#youtube)
 - Series: a post that is one part of several says which, and links to the others, see [Series](docs/config.md#series)
 - GitHub-style alerts, `> [!NOTE]` and its four siblings, titled in the page's language and folded on request, see [Alerts](docs/content.md#alerts)
 - Front page content from `content/_index.md`, see [Front page content](docs/content.md#front-page-content)

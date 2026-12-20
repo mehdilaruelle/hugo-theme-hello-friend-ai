@@ -183,3 +183,6 @@ other = "Cảnh báo"
 
 [alertCaution]
 other = "Thận trọng"
+
+[youtubePlay]
+other = "Phát “{{ .Title }}” trên YouTube"

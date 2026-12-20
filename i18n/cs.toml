@@ -195,3 +195,6 @@ other = "Varování"
 
 [alertCaution]
 other = "Upozornění"
+
+[youtubePlay]
+other = "Přehrát „{{ .Title }}“ na YouTube"
