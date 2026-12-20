@@ -1,0 +1,10 @@
+# defaultContentLanguageInSubdir, with a second language, as a multilingual site sets it.
+defaultContentLanguageInSubdir = true
+[languages.en]
+  weight = 1
+# No content of its own: its menu links only what it has.
+[languages.fr]
+  weight = 2
+  [[languages.fr.menus.main]]
+    name = "Étiquettes"
+    url  = "tags/"
