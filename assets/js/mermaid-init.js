@@ -98,5 +98,8 @@
     }
 
     sync();
+  }, () => {
+    // Offline, blocked or refused by a CSP: the diagram stays as its source.
+    // The second argument, not a catch: an error in the code above still shows.
   });
 })();
