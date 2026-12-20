@@ -2,7 +2,8 @@
 // is that URL, nor for this site's own pages written absolute (canonifyURLs).
 
 (function () {
-  const bare = (s) => s.trim().replace(/^[a-z][a-z0-9+.-]*:/i, "").replace(/^\/\//, "").replace(/\/$/, "");
+  // Drops the scheme and the path's trailing slash, never one in the query or fragment.
+  const bare = (s) => s.trim().replace(/^([a-z][a-z0-9+.-]*:)?\/\//i, "").replace(/^([^?#]*?)\/(?=[?#]|$)/, "$1");
 
   window.addEventListener("beforeprint", () => {
     document.querySelectorAll('.post-content a[href^="http"], .post-content a[href^="//"]').forEach((a) => {
