@@ -135,6 +135,14 @@ function feed(s) {
     .filter((d) => !Number.isNaN(d));
   const newer = dates.findIndex((d, i) => i && d > dates[i - 1]);
   if (newer > 0) bad.push(`item ${newer + 1} is newer than the one before it`);
+  // A reader has no page to resolve a root-relative URL against. Hugo makes the
+  // escaped ones absolute, never those in a CDATA section.
+  const html = text("content:encoded").join("").replace(/&#34;|&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+  for (const [, attr, , value] of html.matchAll(/\s(src|href|srcset)=(["'])(.*?)\2/g)) {
+    const urls = attr === "srcset" ? value.split(",").map((c) => c.trim().split(/\s/)[0]) : [value];
+    const rooted = urls.find((u) => /^\/(?!\/)/.test(u));
+    if (rooted) { bad.push(`content:encoded keeps a root-relative URL: ${attr}="${rooted}"`); break; }
+  }
   // `code` or *emphasis* the title's Markdown was meant to render.
   const md = text("title").find((t) => /`[^`]+`|(^|\s)\*[^*\s][^*]*\*/.test(t));
   if (md) bad.push(`a title still written in Markdown: ${md.trim()}`);

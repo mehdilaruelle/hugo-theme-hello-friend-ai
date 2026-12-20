@@ -53,9 +53,9 @@
             {{- /* description is the summary, content:encoded the whole
                    article: the split every reader expects. */}}
             <description>{{ replaceRE $notXML "" .Summary | html }}</description>
-            {{- /* A "]]>" in the article ends the section early and the whole
-                   feed stops parsing. Passthrough carries one through. */}}
-            <content:encoded>{{ printf `<![CDATA[%s]]>` (replace (replaceRE $notXML "" .Content) "]]>" "]]]]><![CDATA[>") | safeHTML }}</content:encoded>
+            {{- /* Escaped, not CDATA: Hugo makes a feed's escaped root-relative
+                   URLs absolute, never a CDATA section's. */}}
+            <content:encoded>{{ replaceRE $notXML "" .Content | html }}</content:encoded>
         </item>
         {{ end }}
     </channel>
