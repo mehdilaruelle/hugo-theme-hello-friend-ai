@@ -33,12 +33,13 @@
   // ł đ ø ß ı do not decompose, and Persian is typed with or without the ZWNJ,
   // Arabic yeh and kaf, and its own digits (each block starts at a multiple of 16).
   // Hindi drops the nukta; content apostrophes are curled, typed ones are not.
-  // ۀ is mapped before NFD, which would split it into ە, not ه.
+  // ۀ is mapped before NFD, which would split it into ە, not ه. NFKC: a
+  // Japanese keyboard types "ｈｕｇｏ" and "ｶﾞ" for "hugo" and "ガ".
   const LETTERS = { "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "ı": "i", "ς": "σ", "ي": "ی", "ى": "ی", "ك": "ک", "’": "'", "‘": "'", "ʼ": "'" };
   function fold(s) {
     return (s || "")
       .toLowerCase()
-      .normalize("NFC")
+      .normalize("NFKC")
       .replace(/ۀ/g, "ه")
       .normalize("NFD")
       .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670\u093c\u200c]/g, "")
