@@ -42,6 +42,10 @@ const cases = [
   ["ه", "ە", false],           // Sorani ae is another letter
   ["जरूर", "ज़रूर", true],       // Hindi, typed without the nukta
   ["फ़िल्म", "फिल्म", true],
+  ["ｈｕｇｏ", "Hugo", true],     // full-width, as a Japanese keyboard types it
+  ["ｶﾞｲﾄﾞ", "ガイド", true],      // half-width kana
+  ["ｼ", "ジ", false],
+  ["mhz", "㎒", true],          // NFKC expands to capitals: before lowercasing
 ];
 
 let bad = 0;
