@@ -38,8 +38,8 @@
   const LETTERS = { "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "ı": "i", "ς": "σ", "ي": "ی", "ى": "ی", "ك": "ک", "’": "'", "‘": "'", "ʼ": "'" };
   function fold(s) {
     return (s || "")
-      .toLowerCase()
       .normalize("NFKC")
+      .toLowerCase()
       .replace(/ۀ/g, "ه")
       .normalize("NFD")
       .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670\u093c\u200c]/g, "")

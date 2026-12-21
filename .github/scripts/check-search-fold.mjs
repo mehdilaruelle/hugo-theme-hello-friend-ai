@@ -45,6 +45,7 @@ const cases = [
   ["ｈｕｇｏ", "Hugo", true],     // full-width, as a Japanese keyboard types it
   ["ｶﾞｲﾄﾞ", "ガイド", true],      // half-width kana
   ["ｼ", "ジ", false],
+  ["mhz", "㎒", true],          // NFKC expands to capitals: before lowercasing
 ];
 
 let bad = 0;
