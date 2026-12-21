@@ -13,6 +13,11 @@
   the-slug into "The slug".
 */ -}}
 {{- $title := .Title -}}
+{{- /* Hugo names its 404 page in English, whatever the language. The number
+       stays: analytics find a 404 by its title. */ -}}
+{{- if eq .Kind "404" -}}
+  {{- $title = printf "404 · %s" (partialCached "i18n.html" (dict "key" "notFound" "fallback" "Oops, page not found…") "notFound" "Oops, page not found…" | replaceRE `[\s\p{Z}.…]+$` "") | strings.TrimRight " ·" -}}
+{{- end -}}
 {{- if not $title -}}
   {{- /* .File is nil on a generated page, which always has a title anyway. */ -}}
   {{- with .File -}}{{- $title = humanize .ContentBaseName -}}{{- end -}}
